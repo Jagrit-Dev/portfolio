@@ -1,17 +1,17 @@
 import { useEffect, useRef } from 'react'
-import { Barbell, Bread, Coffee, Scales, Tooth, Wrench } from '@phosphor-icons/react'
+import { Browser, Cube, FlowArrow, Robot, ShieldCheck, Stack } from '@phosphor-icons/react'
 import { niches } from './data'
 
 // One small tag rides at the bottom-right of the mouse and swaps through the
-// kinds of business this studio builds for. Mouse-only; hidden over windows and
-// the loader, dimmed over text and the nav.
+// kinds of things I build. Mouse-only; hidden over windows and the loader,
+// dimmed over text and the nav. `tint` borrows a palette from the demo niches.
 const KINDS = [
-  { key: 'bakery', Icon: Bread },
-  { key: 'dental', Icon: Tooth },
-  { key: 'gym', Icon: Barbell },
-  { key: 'law', Icon: Scales },
-  { key: 'plumber', Icon: Wrench },
-  { key: 'cafe', Icon: Coffee },
+  { key: 'saas', label: 'SaaS', tint: 'bakery', Icon: Stack },
+  { key: 'agents', label: 'AI agents', tint: 'dental', Icon: Robot },
+  { key: 'security', label: 'AI security', tint: 'gym', Icon: ShieldCheck },
+  { key: 'automation', label: 'Automation', tint: 'law', Icon: FlowArrow },
+  { key: '3d', label: '3D web', tint: 'plumber', Icon: Cube },
+  { key: 'sites', label: 'Websites', tint: 'cafe', Icon: Browser },
 ]
 const SWAP_MS = 2400
 const HIDE = '.win, .boot, .dock'
@@ -83,8 +83,8 @@ export default function Tags() {
     <div className="tags" ref={root} data-on="false" data-hidden="false" data-dim="false" aria-hidden="true">
       <div className="tag3" ref={follower}>
         <div className="tag3__stack">
-          {KINDS.map(({ key, Icon }, i) => {
-            const n = niches[key]
+          {KINDS.map(({ key, label, tint, Icon }, i) => {
+            const n = niches[tint]
             return (
               <span
                 key={key}
@@ -96,7 +96,7 @@ export default function Tags() {
                 <span className="tag3__icon">
                   <Icon weight="duotone" size={15} />
                 </span>
-                {n.label}
+                {label}
                 <i className="tag3__ping" />
               </span>
             )

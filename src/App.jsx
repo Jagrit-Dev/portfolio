@@ -1,19 +1,19 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CalendarBlank, CaretLeft, CaretRight, SpeakerHigh, SpeakerSlash, TerminalWindow } from '@phosphor-icons/react'
+import { CalendarBlank, CaretLeft, CaretRight, EnvelopeSimple, SpeakerHigh, SpeakerSlash, TerminalWindow } from '@phosphor-icons/react'
 import { sound } from './sound'
-import { STATIONS } from './stations'
+import { STATIONS, stationIndex } from './stations'
 const Scene = lazy(() => import('./Scene'))
 import Overlays from './Overlays'
 import Tags from './Tags'
 import Dock from './Dock'
 import Windows from './Windows'
-import { findProspect, profile, projects } from './data'
+import { concepts, findProspect, profile, projects } from './data'
 
 // Nav links: `at` lists the stations each one covers, so it stays lit across them.
 const NAV_LINKS = [
-  { label: 'Work', target: 'work', at: [1, 2, 3] },
-  { label: 'Live demo', target: 'demo', at: [4] },
-  { label: 'Contact', target: 'contact', at: [5] },
+  { label: 'Work', target: 'work', at: STATIONS.map((_, i) => i).slice(1, stationIndex('demo')) },
+  { label: 'Live demo', target: 'demo', at: [stationIndex('demo')] },
+  { label: 'Contact', target: 'contact', at: [stationIndex('contact')] },
 ]
 
 // Loading screen with a real progress bar. The number eases toward the target
@@ -66,6 +66,8 @@ export default function App() {
     layout: prospect?.layout || null,
     accent: prospect?.accent || null,
   })
+  // which redesign study is on the glass slab
+  const [concept, setConcept] = useState(concepts[0])
   const z = useRef(100)
   const slot = useRef(0)
   const railRef = useRef(null)
@@ -95,8 +97,8 @@ export default function App() {
     if (islandOpen) islandSound(true) // touch: opened by tapping the name
   }, [islandOpen, islandSound])
   const stationName = (i) => (i === 0 ? profile.name : STATIONS[i]?.label || '')
-  const onProject = station >= 1 && station <= 3
-  const stationProject = onProject ? projects.find((p) => p.id === STATIONS[station].project) : null
+  const onProject = NAV_LINKS[0].at.includes(station)
+  const stationProject = !onProject ? null : STATIONS[station].key === 'concepts' ? concept : projects.find((p) => p.id === STATIONS[station].project)
   const [boot, setBoot] = useState({ value: 6, label: 'Starting' })
   const bootStart = useRef(performance.now())
   // progress only ever moves forward
@@ -176,8 +178,8 @@ export default function App() {
     [open],
   )
   const openTerminal = useCallback(() => open({ id: 'terminal', kind: 'terminal' }), [open])
-  // from the contact station: open the terminal already asking the first hire question
-  const openHire = useCallback(() => open({ id: 'terminal', kind: 'terminal', seed: 'hire jagrit' }), [open])
+  // from the contact station: open the terminal already asking the first question
+  const openHello = useCallback(() => open({ id: 'terminal', kind: 'terminal', seed: 'say hello' }), [open])
   // closing plays a short exit animation before the window is removed
   const close = useCallback((id) => {
     sound.close()
@@ -382,12 +384,18 @@ export default function App() {
                   Open project
                 </button>
               )}
-              {station === 4 && (
-                <a className="btn btn--sm" href={profile.booking} target="_blank" rel="noreferrer">
-                  <CalendarBlank weight="regular" size={18} />
-                  Book a call
-                </a>
-              )}
+              {station === stationIndex('demo') &&
+                (profile.booking ? (
+                  <a className="btn btn--sm" href={profile.booking} target="_blank" rel="noreferrer">
+                    <CalendarBlank weight="regular" size={18} />
+                    Book a call
+                  </a>
+                ) : (
+                  <a className="btn btn--sm" href={`mailto:${profile.email}`}>
+                    <EnvelopeSimple weight="regular" size={18} />
+                    Say hello
+                  </a>
+                ))}
             </div>
           </div>
         </div>
@@ -402,8 +410,9 @@ export default function App() {
             scroll={scroll}
             scrollerRef={scrollerRef}
             demo={demo}
+            concept={concept}
             onOpenProject={openProject}
-            onOpenTerminal={openHire}
+            onOpenTerminal={openHello}
             railRef={railRef}
             onStation={setStation}
             onProgress={bump}
@@ -420,10 +429,12 @@ export default function App() {
         <Overlays
           demo={demo}
           setDemo={setDemo}
+          concept={concept}
+          setConcept={setConcept}
           prospect={prospect}
           onOpenProject={openProject}
           onOpenDemo={openDemo}
-          onOpenTerminal={openHire}
+          onOpenTerminal={openHello}
           goTo={goTo}
         />
       </div>

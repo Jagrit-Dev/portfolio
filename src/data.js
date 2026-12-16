@@ -1,68 +1,138 @@
-// Everything you will edit lives here. Swap placeholders for real work.
+// Everything you will edit lives here.
 
 export const profile = {
   name: 'Jagrit Mondal',
-  role: 'Web design and development',
-  email: 'hello@example.com', // TODO: your real email
-  booking: 'https://cal.com/your-handle', // TODO: your booking link
-  // TODO: your real profile links
+  role: 'Product builder and developer',
+  email: 'hello@jagritmondal.in',
+  // Booking is off. Put a link here (for example 'https://cal.com/you') and every
+  // "Book a call" button comes back in place of its stand-in.
+  booking: null,
+  // Only links that are filled in are shown. Add a full URL to switch one on.
   socials: {
-    linkedin: 'https://www.linkedin.com/in/your-handle',
-    github: 'https://github.com/your-handle',
-    x: 'https://x.com/your-handle',
-    instagram: 'https://www.instagram.com/your-handle',
-    youtube: 'https://www.youtube.com/@your-handle',
+    linkedin: null,
+    github: 'https://github.com/Jagrit-Dev',
+    x: null,
+    instagram: null,
+    youtube: null,
   },
 }
 
-// kind picks the device: laptop | phone | tablet | display
-// mock = built-in live preview. Set `url` + `embed: true` to show the real site instead.
+// Each project has a station with the same id in stations.js, in the same order.
+// The first one sits on the home station.
+// Set `url` + `embed: true` to show the real site in the window; otherwise `mock.shot` is used.
+// mock.wide = a landscape shot for the window, when the device shot is portrait.
+// note = a short line under the chips (status, credit).
 export const projects = [
   {
     id: 'clientgate',
     name: 'ClientGate',
-    kind: 'laptop',
     type: 'SaaS product',
     blurb: 'Client intake and qualification for agencies. Every inquiry is scored against your ideal client profile, by form or by Eli, the voice agent, so only good fits reach your inbox.',
-    stack: ['Next.js', 'InsForge', 'OpenAI', 'Vercel'],
+    stack: ['Next.js', 'TypeScript', 'Postgres', 'OpenAI', 'Vapi'],
     url: 'https://clientgate.io',
     embed: false, // clientgate.io sends X-Frame-Options: SAMEORIGIN
-    mock: { niche: 'portal', business: 'ClientGate', shot: '/shots/clientgate.webp' },
+    mock: { business: 'ClientGate', shot: '/shots/clientgate.webp' },
   },
   {
-    id: 'pocket-ledger',
-    name: 'Pocket Ledger',
-    kind: 'phone',
-    type: 'SaaS product',
-    blurb: 'Bookkeeping for freelancers, built around one screen and zero jargon.', // TODO
-    stack: ['React', 'Node', 'Razorpay'],
+    id: 'fullstroke',
+    name: 'Fullstroke',
+    type: 'AI agent tooling',
+    blurb: 'A plugin that takes one line and runs the whole job inside a coding agent: research, plan, build, test, security and deploy. A zero-token router picks the tools, and I approve the steps that matter.',
+    stack: ['Claude Code', 'Node.js', 'Agents', 'Cloudflare'],
     url: null,
     embed: false,
-    mock: { niche: 'ledger', business: 'Pocket Ledger' },
+    note: 'Experimental, in active development.',
+    mock: { business: 'Fullstroke', shot: '/shots/fullstroke.webp' },
+  },
+  {
+    id: 'mwf',
+    name: 'Moving Wall of Fire',
+    type: 'AI security',
+    blurb: 'A firewall for AI agents that spend money. It checks every step an agent takes and stops hidden instructions before they turn into a payment. None of the 66 attacks in our test set got through.',
+    stack: ['TypeScript', 'Node.js', 'Chromium', 'Red teaming'],
+    url: 'https://github.com/RajdeepSurRoy/MWF-movingwalloffire-',
+    embed: false, // GitHub refuses to be framed
+    note: 'PayPal AI Hackathon 2026, with Rajdeep Sur Roy. My part: product, design, demo and pitch.',
+    mock: { business: 'MWF', shot: '/shots/mwf.webp' },
+  },
+  {
+    id: 'bookmydeals',
+    name: 'BookMyDeals',
+    type: 'Automation',
+    blurb: 'The system that runs my web studio. An AI assistant takes the brief in chat, quotes from my price sheet and hands closed deals to Claude Code to build. No build starts until I approve it.',
+    stack: ['React', 'Hono', 'Cloudflare Workers', 'MCP'],
+    url: null,
+    embed: false,
+    note: 'A private tool. The chat shown uses sample data.',
+    mock: { business: 'BookMyDeals', shot: '/shots/bookmydeals.webp', wide: '/shots/bookmydeals-wide.webp' },
   },
   {
     id: 'velluto',
     name: 'Velluto',
-    kind: 'tablet',
-    type: 'Concept website',
+    type: 'Premium website, concept',
     blurb: 'A specialty coffee atelier, told as a short film: a 3D-rendered pour plays as you scroll, with an original soundtrack.',
     stack: ['Remotion', 'Three.js', 'React', 'Cloudflare'],
     url: 'https://velluto-cafe-demo.jagritmondal-csbs.workers.dev',
     embed: true,
-    mock: { niche: 'cafe', business: 'Velluto', shot: '/shots/velluto.webp' },
+    mock: { business: 'Velluto', shot: '/shots/velluto.webp' },
   },
   {
     id: 'forma',
     name: 'FORMA',
-    kind: 'display',
-    type: 'Concept website',
+    type: 'Premium website, concept',
     blurb: 'A human performance lab where members are scanned, measured and programmed. A 42,000-point body scan anchors the page, and the numbers come alive as you scroll.',
     stack: ['Three.js', 'React', 'GSAP', 'Cloudflare'],
     url: 'https://forma-fitness-demo.jagritmondal-csbs.workers.dev',
     embed: true,
-    mock: { niche: 'gym', business: 'FORMA', shot: '/shots/forma.webp' },
+    mock: { business: 'FORMA', shot: '/shots/forma.webp' },
   },
 ]
+
+// Redesign studies from client-projects/demos. They were made for real firms that did not
+// commission them, so the names, places and numbers in the shots are invented. Keep it that
+// way: no firm names and no links to the private demo host here.
+const STUDY_NOTE = 'A self-started redesign study, not client work. Names and details are invented.'
+export const concepts = [
+  {
+    id: 'yellow-pad',
+    name: 'The yellow pad',
+    chip: 'Law firm',
+    blurb: 'A law firm as one legal pad. Write your problem in plain words; it marks what matters and fills in who to call.',
+    shot: '/shots/pad.webp',
+  },
+  {
+    id: 'jar-test',
+    name: 'The jar test',
+    chip: 'Water treatment',
+    blurb: 'A water-treatment supplier as a lab bench. Add grit, oil or metals to the beaker, then watch it treated clear.',
+    shot: '/shots/jar.webp',
+  },
+  {
+    id: 'the-door',
+    name: 'Your name on the door',
+    chip: 'Office park',
+    blurb: 'An office park that starts with your company. Type its name and it is engraved on the brass plate of the suite door.',
+    shot: '/shots/door.webp',
+  },
+  {
+    id: 'ground-truth',
+    name: 'Ground truth',
+    chip: 'Land surveyor',
+    blurb: 'A survey firm drawn as a marked-up topographic sheet, with contour lines generated in code.',
+    shot: '/shots/ground.webp',
+  },
+].map((c) => ({
+  ...c,
+  type: 'Redesign study',
+  stack: ['HTML', 'CSS', 'JavaScript'],
+  url: null,
+  embed: false,
+  note: STUDY_NOTE,
+  mock: { business: c.name, shot: c.shot },
+}))
+
+// anything that can open in a project window
+export const findWork = (id) => [...projects, ...concepts].find((p) => p.id === id)
 
 // Niches used by the live demo and by the personalized /for/<slug> links.
 // layout: split | center | stack. seed feeds the placeholder photo.
@@ -167,43 +237,6 @@ export const niches = {
       ['House roast', 'Chocolate, orange peel, a long finish.'],
       ['Brunch', 'Served until three on weekends.'],
       ['Beans to go', 'Fresh bags, shipped or collected.'],
-    ],
-  },
-  // used only for the project windows, not offered in the demo chips
-  portal: {
-    hidden: true,
-    label: 'Client portal',
-    brand: 'ClientGate',
-    layout: 'split',
-    font: '"Geist Variable", system-ui, sans-serif',
-    seed: 'portal-workspace-laptop',
-    palette: { bg: '#EEF1FF', ink: '#17203A', accent: '#2F4BD8', soft: '#CBD3FF' },
-    headline: 'One front door for every client.',
-    sub: 'Files, approvals and invoices in a portal your clients actually use.',
-    cta: 'Start free',
-    links: ['Product', 'Pricing', 'Sign in'],
-    services: [
-      ['Shared files', 'Drop it once, everyone sees it.'],
-      ['Approvals', 'Sign-off in a click, with history.'],
-      ['Invoices', 'Paid faster, chased automatically.'],
-    ],
-  },
-  ledger: {
-    hidden: true,
-    label: 'Bookkeeping app',
-    brand: 'Pocket Ledger',
-    layout: 'center',
-    font: '"Geist Variable", system-ui, sans-serif',
-    seed: 'ledger-notebook-desk',
-    palette: { bg: '#E9F7EC', ink: '#10301C', accent: '#1F7A3E', soft: '#BDE8C8' },
-    headline: 'Bookkeeping in one calm screen.',
-    sub: 'Log income, snap receipts and see what you owe before tax time does.',
-    cta: 'Try it free',
-    links: ['Features', 'Pricing', 'Log in'],
-    services: [
-      ['Receipts', 'Snap, sorted and filed.'],
-      ['Invoices', 'Send in seconds, track every one.'],
-      ['Tax view', 'Always know what to set aside.'],
     ],
   },
 }

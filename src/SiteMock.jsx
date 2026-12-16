@@ -1,7 +1,7 @@
-import { Barbell, Bread, Coffee, Receipt, Scales, ShieldCheck, Tooth, Wrench } from '@phosphor-icons/react'
+import { Barbell, Bread, Coffee, Scales, Tooth, Wrench } from '@phosphor-icons/react'
 import { niches } from './data'
 
-const ART = { bakery: Bread, dental: Tooth, gym: Barbell, law: Scales, plumber: Wrench, cafe: Coffee, portal: ShieldCheck, ledger: Receipt }
+const ART = { bakery: Bread, dental: Tooth, gym: Barbell, law: Scales, plumber: Wrench, cafe: Coffee }
 
 // A real, working mini website rendered from a niche config.
 // Container units (cqw) let it scale to any window or frame size.

@@ -137,7 +137,7 @@ function Slab({ niche, business, shot, layout, accent }) {
       return
     }
     pulse.current = 1
-  }, [niche, layout, accent])
+  }, [niche, shot, layout, accent])
   useFrame((state, dt) => {
     pulse.current = THREE.MathUtils.damp(pulse.current, 0, 4.5, dt)
     if (!g.current) return
@@ -189,7 +189,7 @@ function Monolith({ hovered }) {
 
 // The monolith's prompt types its own lines, deletes them, and moves on. It writes
 // straight to the DOM, so it never triggers a React render.
-const PROMPT_LINES = ['hire jagrit', 'book a call', 'say hello']
+const PROMPT_LINES = ['say hello', 'about', 'open clientgate']
 function TypedPrompt() {
   const text = useRef(null)
   useEffect(() => {

@@ -254,7 +254,7 @@ function Bridge({ scroll, railRef, onStation }) {
   return null
 }
 
-function World({ narrow, reduced, demo, onOpenProject, onOpenTerminal }) {
+function World({ narrow, reduced, demo, concept, onOpenProject, onOpenTerminal }) {
   // which of public/models/<kind>.glb exist (missing ones use the built-in device)
   const [glbs, setGlbs] = useState({})
   useEffect(() => {
@@ -267,8 +267,7 @@ function World({ narrow, reduced, demo, onOpenProject, onOpenTerminal }) {
       <Props reduced={reduced} narrow={narrow} />
       {STATIONS.map((s, i) => {
         const side = sideOf(i)
-        const project = projects.find((p) => p.id === s.project)
-        const isDemo = s.kind === 'slab'
+        const project = s.key === 'concepts' ? concept : projects.find((p) => p.id === s.project)
         const mock = project ? project.mock : demo
         return (
           <Device
@@ -321,7 +320,7 @@ function ReadyProbe({ onProgress, onReady }) {
   return null
 }
 
-export default function Scene({ scroll, scrollerRef, demo, onOpenProject, onOpenTerminal, railRef, onReady, onProgress, onStation }) {
+export default function Scene({ scroll, scrollerRef, demo, concept, onOpenProject, onOpenTerminal, railRef, onReady, onProgress, onStation }) {
   const narrow = typeof window !== 'undefined' && window.innerWidth < 768
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -343,7 +342,7 @@ export default function Scene({ scroll, scrollerRef, demo, onOpenProject, onOpen
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(top)} />
       <Studio />
       <Rig narrow={narrow} scroll={scroll} reduced={reduced} />
-      <World narrow={narrow} reduced={reduced} demo={demo} onOpenProject={onOpenProject} onOpenTerminal={onOpenTerminal} />
+      <World narrow={narrow} reduced={reduced} demo={demo} concept={concept} onOpenProject={onOpenProject} onOpenTerminal={onOpenTerminal} />
       <Bridge scroll={scroll} railRef={railRef} onStation={onStation} />
       <ReadyProbe onProgress={onProgress} onReady={onReady} />
     </Canvas>

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { demoNiches, niches, profile, projects } from './data'
+import { concepts, demoNiches, niches, profile, projects } from './data'
 
 const HELP = [
+  ['about', 'who I am'],
   ['ls', 'list my projects'],
   ['open <name>', 'open a project window'],
   ['niches', 'list demo niches'],
   ['demo <niche> [business]', 'build a live demo site'],
-  ['hire jagrit', 'start a project with me'],
+  ['say hello', 'send me a message'],
   ['goto <place>', 'jump: home, demo, contact'],
   ['theme', 'swap the accent colour'],
   ['tidy', 'arrange open windows'],
@@ -14,15 +15,14 @@ const HELP = [
   ['clear', 'clear this screen'],
 ]
 
-const HIRE_STEPS = [
+const HELLO_STEPS = [
   ['name', 'Your name?'],
-  ['business', 'Business name and what you do?'],
-  ['need', 'What do you need? (new site, redesign, web app, other)'],
+  ['message', 'What is on your mind?'],
   ['email', 'Best email to reach you?'],
 ]
 
 // `seed` is a command to run as soon as the terminal opens (the contact station
-// uses it to start the hire flow straight away).
+// uses it to start a message straight away).
 export default function Terminal({ api, seed }) {
   const [lines, setLines] = useState([
     { k: 'out', t: 'Hi. I am Jagrit. Type help to see what I can do.' },
@@ -42,9 +42,9 @@ export default function Terminal({ api, seed }) {
 
   const print = (...rows) => setLines((l) => [...l, ...rows.map((r) => (typeof r === 'string' ? { k: 'out', t: r } : r))])
 
-  const finishHire = (answers) => {
-    const subject = `Website project: ${answers.business}`
-    const text = `Name: ${answers.name}\nBusiness: ${answers.business}\nNeed: ${answers.need}\nReply to: ${answers.email}`
+  const finishHello = (answers) => {
+    const subject = `Hello from ${answers.name}`
+    const text = `${answers.message}\n\n${answers.name}\nReply to: ${answers.email}`
     const href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
     print({ k: 'ok', t: 'Got it. Your mail app will open with everything filled in. Just hit send.' })
     window.location.href = href
@@ -61,11 +61,11 @@ export default function Terminal({ api, seed }) {
         wizard.current = null
         return print('Cancelled. No hard feelings.')
       }
-      w.answers[HIRE_STEPS[w.step][0]] = cmdline
+      w.answers[HELLO_STEPS[w.step][0]] = cmdline
       w.step += 1
-      if (w.step < HIRE_STEPS.length) return print({ k: 'ask', t: HIRE_STEPS[w.step][1] })
+      if (w.step < HELLO_STEPS.length) return print({ k: 'ask', t: HELLO_STEPS[w.step][1] })
       wizard.current = null
-      return finishHire(w.answers)
+      return finishHello(w.answers)
     }
 
     const [cmd, ...rest] = cmdline.split(/\s+/)
@@ -73,11 +73,17 @@ export default function Terminal({ api, seed }) {
     switch (cmd.toLowerCase()) {
       case 'help':
         return print(...HELP.map(([c, d]) => ({ k: 'out', t: `${c.padEnd(26)}${d}` })))
+      case 'about':
+        return print(
+          `${profile.name}. ${profile.role}.`,
+          'I build SaaS products, tools and security for AI agents, and websites.',
+          `Code: ${profile.socials.github}`,
+        )
       case 'ls':
-        return print(...projects.map((p) => ({ k: 'out', t: `${p.id.padEnd(18)}${p.type}` })))
+        return print(...[...projects, ...concepts].map((p) => ({ k: 'out', t: `${p.id.padEnd(18)}${p.type}` })))
       case 'open': {
         const q = arg.toLowerCase()
-        const p = projects.find((x) => x.id.startsWith(q) || x.name.toLowerCase().includes(q))
+        const p = [...projects, ...concepts].find((x) => x.id.startsWith(q) || x.name.toLowerCase().includes(q))
         if (!q || !p) return print({ k: 'err', t: 'No project by that name. Try ls.' })
         api.openProject(p.id)
         return print({ k: 'ok', t: `Opening ${p.name}.` })
@@ -91,11 +97,13 @@ export default function Terminal({ api, seed }) {
         api.openDemo(key, biz.join(' '))
         return print({ k: 'ok', t: `Built a ${niches[key].label.toLowerCase()} site${biz.length ? ' for ' + biz.join(' ') : ''}.` })
       }
+      case 'say':
+      case 'hello':
       case 'hire':
         wizard.current = { step: 0, answers: {} }
         return print(
-          { k: 'out', t: 'Great. Four quick questions (type cancel to stop).' },
-          { k: 'ask', t: HIRE_STEPS[0][1] },
+          { k: 'out', t: 'Hello! Three quick questions (type cancel to stop).' },
+          { k: 'ask', t: HELLO_STEPS[0][1] },
         )
       case 'goto':
         if (!['home', 'demo', 'contact'].includes(arg.toLowerCase()))
@@ -160,7 +168,7 @@ export default function Terminal({ api, seed }) {
           spellCheck={false}
           autoComplete="off"
           aria-label="Terminal command"
-          placeholder={wizard.current ? 'type your answer' : 'try: hire jagrit'}
+          placeholder={wizard.current ? 'type your answer' : 'try: about'}
         />
       </label>
     </div>

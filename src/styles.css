@@ -732,7 +732,7 @@ html[data-boot='done'] .isl {
   color: #3f4348;
 }
 .proj__note {
-  font: 500 12px/1 var(--font-mono);
+  font: 500 12px/1.5 var(--font-mono);
   color: var(--muted);
 }
 

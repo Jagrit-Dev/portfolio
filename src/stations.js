@@ -14,7 +14,23 @@ export const STATIONS = [
     ],
   },
   {
-    key: 'pocket-ledger', label: 'Pocket Ledger', kind: 'phone', project: 'pocket-ledger',
+    key: 'fullstroke', label: 'Fullstroke', kind: 'laptop', project: 'fullstroke',
+    size: 1.2, lift: 0.2, off: 2.5,
+    props: [
+      { t: 'pill', gap: 0.9, y: 2.3, z: -4.6, s: 0.6 },
+      { t: 'orb', gap: 1.0, y: -1.7, z: -3.6, s: 0.45 },
+    ],
+  },
+  {
+    key: 'mwf', label: 'MWF', kind: 'display', project: 'mwf',
+    size: 1.0, lift: 0.15, off: 2.5,
+    props: [
+      { t: 'orb', gap: 0.8, y: 2.4, z: -5, s: 0.7 },
+      { t: 'ring', gap: 1.0, y: -1.5, z: -3.8, s: 0.5 },
+    ],
+  },
+  {
+    key: 'bookmydeals', label: 'BookMyDeals', kind: 'phone', project: 'bookmydeals',
     size: 1.32, lift: 0.45, off: 2.5,
     props: [
       { t: 'ring', gap: 1.0, y: 2.0, z: -4.2, s: 0.8 },
@@ -38,6 +54,14 @@ export const STATIONS = [
     ],
   },
   {
+    key: 'concepts', label: 'Redesign studies', kind: 'slab',
+    size: 1.05, lift: 0.4, off: 2.5,
+    props: [
+      { t: 'pill', gap: 0.6, y: 2.3, z: -4.8, s: 0.6 },
+      { t: 'orb', gap: 1.0, y: -1.6, z: -3.6, s: 0.5 },
+    ],
+  },
+  {
     key: 'demo', label: 'Live demo', kind: 'slab',
     size: 1.05, lift: 0.4, off: 2.5,
     props: [
@@ -54,3 +78,5 @@ export const STATIONS = [
     ],
   },
 ]
+
+export const stationIndex = (key) => STATIONS.findIndex((s) => s.key === key)

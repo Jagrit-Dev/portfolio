@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { ArrowUpRight, X } from '@phosphor-icons/react'
 import SiteMock from './SiteMock'
 import Terminal from './Terminal'
-import { niches, projects } from './data'
+import { findWork, niches } from './data'
 
 const isPhone = () => window.matchMedia('(max-width: 767px)').matches
 
@@ -89,16 +89,14 @@ function ProjectBody({ project }) {
     <div className="proj">
       <div
         className="proj__stage"
-        style={project.mock.shot ? { background: `url(${project.mock.shot}) top / cover` } : undefined}
+        style={project.mock.shot ? { background: `url(${project.mock.wide || project.mock.shot}) top / cover` } : undefined}
       >
         {project.embed && project.url ? (
           <iframe src={project.url} title={project.name} loading="lazy" />
         ) : project.mock.shot && project.url ? (
           // sites that refuse to be framed: the screenshot links out instead
           <a className="proj__shot" href={project.url} target="_blank" rel="noreferrer" aria-label={`Visit ${project.name}`} />
-        ) : (
-          <SiteMock niche={project.mock.niche} business={project.mock.business} />
-        )}
+        ) : null}
       </div>
       <div className="proj__meta">
         <p>{project.blurb}</p>
@@ -107,7 +105,7 @@ function ProjectBody({ project }) {
             <li key={s}>{s}</li>
           ))}
         </ul>
-        {!project.url && <span className="proj__note">Sample preview. The live build goes here.</span>}
+        {project.note && <span className="proj__note">{project.note}</span>}
       </div>
     </div>
   )
@@ -116,7 +114,7 @@ function ProjectBody({ project }) {
 export default function Windows({ wins, onClose, onFocus, terminalApi }) {
   return wins.map((w) => {
     if (w.kind === 'project') {
-      const p = projects.find((x) => x.id === w.ref)
+      const p = findWork(w.ref)
       return (
         <Win
           key={w.id}

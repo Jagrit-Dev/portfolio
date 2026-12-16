@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ArrowRight, ArrowUpRight, ArrowsOut, CalendarBlank, Check, Copy, LinkSimple, Shuffle, TerminalWindow } from '@phosphor-icons/react'
-import { ACCENTS, LAYOUTS, demoNiches, niches, profile, projects } from './data'
+import { ArrowRight, ArrowUpRight, ArrowsOut, CalendarBlank, Check, Copy, EnvelopeSimple, LinkSimple, Shuffle, TerminalWindow } from '@phosphor-icons/react'
+import { ACCENTS, LAYOUTS, concepts, demoNiches, niches, profile, projects } from './data'
 import { SOCIALS } from './socials'
+import { stationIndex } from './stations'
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourbusiness'
 
@@ -14,7 +15,9 @@ function Word({ i, children }) {
   )
 }
 
-function Section({ i, side, kind, children }) {
+// The copy sits on the opposite side to the device (see sideOf in Scene.jsx).
+function Section({ i, kind, children }) {
+  const side = i % 2 === 0 ? 'left' : 'right'
   return (
     <section className={`st st--${side}${kind ? ` st--${kind}` : ''}`} data-i={i}>
       <div className="st__inner">{children}</div>
@@ -125,33 +128,51 @@ function DemoControls({ demo, setDemo, onOpenDemo }) {
   )
 }
 
-export default function Overlays({ demo, setDemo, prospect, onOpenProject, onOpenTerminal, onOpenDemo, goTo }) {
+const originOf = (e) => {
+  const r = e.currentTarget.getBoundingClientRect()
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+}
+
+// The main action. While booking is switched off in data.js, the stand-in shows instead.
+function BookOr({ children }) {
+  if (!profile.booking) return children
+  return (
+    <a className="btn" href={profile.booking} target="_blank" rel="noreferrer">
+      <CalendarBlank weight="bold" size={20} />
+      Book a call
+    </a>
+  )
+}
+
+export default function Overlays({ demo, setDemo, concept, setConcept, prospect, onOpenProject, onOpenTerminal, onOpenDemo, goTo }) {
   const shown = demo.business.trim() || niches[demo.niche].brand
   return (
     <div className="overlays">
-      <Section i={0} side="left">
+      <Section i={0}>
         {prospect?.business && (
           <p className="tagline enter" style={{ '--d': 0.1 }}>
             Built for {prospect.business}
           </p>
         )}
-        <h1 aria-label="Websites worth touching.">
-          <Word i={0}>Websites</Word>{' '}
+        <h1 aria-label="Products worth touching.">
+          <Word i={0}>Products</Word>{' '}
           <em>
             <Word i={1}>worth</Word> <Word i={2}>touching.</Word>
           </em>
         </h1>
         <p className="lede enter" style={{ '--d': 0.62 }}>
-          Premium websites and web apps for businesses that care how they look, and how they feel.
+          I&apos;m Jagrit. I build SaaS products, tools and security for AI agents, and websites you want to play with.
         </p>
         <div className="row enter" style={{ '--d': 0.78 }}>
-          <a className="btn" href={profile.booking} target="_blank" rel="noreferrer">
-            <CalendarBlank weight="bold" size={20} />
-            Book a call
-          </a>
-          <button className="btn btn--glass" onClick={() => goTo(4)}>
-            Try the live demo
-            <ArrowRight weight="bold" size={18} />
+          <BookOr>
+            <button className="btn" onClick={() => goTo('work')}>
+              See my work
+              <ArrowRight weight="bold" size={18} />
+            </button>
+          </BookOr>
+          <button className="btn btn--glass" onClick={(e) => onOpenProject(projects[0], null, originOf(e))}>
+            Open {projects[0].name}
+            <ArrowUpRight weight="bold" size={18} />
           </button>
         </div>
       </Section>
@@ -159,7 +180,7 @@ export default function Overlays({ demo, setDemo, prospect, onOpenProject, onOpe
       {projects.slice(1).map((p, k) => {
         const i = k + 1
         return (
-          <Section key={p.id} i={i} side={i % 2 === 0 ? 'left' : 'right'}>
+          <Section key={p.id} i={i}>
             <p className="meta">{p.type}</p>
             <h2>{p.name}</h2>
             <p className="lede">{p.blurb}</p>
@@ -171,10 +192,7 @@ export default function Overlays({ demo, setDemo, prospect, onOpenProject, onOpe
             <div className="row">
               <button
                 className="btn"
-                onClick={(e) => {
-                  const r = e.currentTarget.getBoundingClientRect()
-                  onOpenProject(p, null, { x: r.left + r.width / 2, y: r.top + r.height / 2 })
-                }}
+                onClick={(e) => onOpenProject(p, null, originOf(e))}
               >
                 Open project
                 <ArrowUpRight weight="bold" size={18} />
@@ -185,9 +203,29 @@ export default function Overlays({ demo, setDemo, prospect, onOpenProject, onOpe
         )
       })}
 
-      <Section i={4} side="left" kind="demo">
-        <h2>See your business on the screen.</h2>
-        <p className="lede">Pick your trade and type your name. The site rebuilds itself, live.</p>
+      <Section i={stationIndex('concepts')}>
+        <p className="meta">Redesign study, not client work</p>
+        <h2>{concept.name}</h2>
+        <p className="lede">{concept.blurb}</p>
+        <div className="chips chips--pick" role="group" aria-label="Redesign studies">
+          {concepts.map((c) => (
+            <button key={c.id} type="button" className="chip" aria-pressed={c.id === concept.id} onClick={() => setConcept(c)}>
+              {c.chip}
+            </button>
+          ))}
+        </div>
+        <div className="row">
+          <button className="btn" onClick={(e) => onOpenProject(concept, null, originOf(e))}>
+            Open study
+            <ArrowUpRight weight="bold" size={18} />
+          </button>
+        </div>
+        <p className="hint">Self-started. Names and details are invented.</p>
+      </Section>
+
+      <Section i={stationIndex('demo')} kind="demo">
+        <h2>Watch a site build itself.</h2>
+        <p className="lede">A small generator I made. Pick a trade, type any name, and the page rebuilds live.</p>
         <label className="field">
           <span>Business name</span>
           <input
@@ -198,7 +236,7 @@ export default function Overlays({ demo, setDemo, prospect, onOpenProject, onOpe
           />
         </label>
         <fieldset className="field">
-          <legend>Your trade</legend>
+          <legend>Trade</legend>
           <div className="chips chips--pick">
             {demoNiches.map((n) => (
               <button
@@ -217,14 +255,16 @@ export default function Overlays({ demo, setDemo, prospect, onOpenProject, onOpe
         <span className="url">{`https://${slug(shown)}.com`}</span>
       </Section>
 
-      <Section i={5} side="right">
-        <h2>Let&apos;s build yours.</h2>
-        <p className="lede">Tell me about your business and I will come back with a plan and a quote.</p>
+      <Section i={stationIndex('contact')}>
+        <h2>Say hello.</h2>
+        <p className="lede">If something here made you curious, or you are building in the same space, write to me.</p>
         <div className="row">
-          <a className="btn" href={profile.booking} target="_blank" rel="noreferrer">
-            <CalendarBlank weight="bold" size={20} />
-            Book a call
-          </a>
+          <BookOr>
+            <a className="btn" href={`mailto:${profile.email}`}>
+              <EnvelopeSimple weight="bold" size={20} />
+              Email me
+            </a>
+          </BookOr>
           <button className="btn btn--glass" onClick={onOpenTerminal}>
             <TerminalWindow weight="bold" size={20} />
             Use the terminal
