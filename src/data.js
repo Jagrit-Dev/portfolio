@@ -9,7 +9,7 @@ export const profile = {
   booking: null,
   // Only links that are filled in are shown. Add a full URL to switch one on.
   socials: {
-    linkedin: null,
+    linkedin: 'https://www.linkedin.com/in/jagrit-mondal-281710411',
     github: 'https://github.com/Jagrit-Dev',
     x: null,
     instagram: null,
