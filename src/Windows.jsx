@@ -6,7 +6,7 @@ import { findWork, niches } from './data'
 
 const isPhone = () => window.matchMedia('(max-width: 767px)').matches
 
-function Win({ win, onClose, onFocus, title, kicker, actions, children }) {
+function Win({ win, onClose, onFocus, title, kicker, actions, tall, children }) {
   const el = useRef(null)
 
   const beginDrag = (clientX, clientY) => {
@@ -33,7 +33,7 @@ function Win({ win, onClose, onFocus, title, kicker, actions, children }) {
   useLayoutEffect(() => {
     const node = el.current
     const w = Math.min(920, window.innerWidth * 0.9)
-    const h = Math.min(win.kind === 'terminal' ? 440 : 620, window.innerHeight * 0.78)
+    const h = tall ? Math.min(760, window.innerHeight - 92) : Math.min(win.kind === 'terminal' ? 440 : 620, window.innerHeight * 0.78)
     node.style.width = w + 'px'
     node.style.height = h + 'px'
     if (win.drag) {
@@ -44,7 +44,8 @@ function Win({ win, onClose, onFocus, title, kicker, actions, children }) {
     } else {
       const step = (win.slot % 6) * 30
       node.style.left = Math.max(12, (window.innerWidth - w) / 2 + step - 60) + 'px'
-      node.style.top = Math.max(72, (window.innerHeight - h) / 2 + step - 20) + 'px'
+      const top = (window.innerHeight - h) / 2 + step - 20
+      node.style.top = Math.max(72, tall ? Math.min(top, window.innerHeight - h - 12) : top) + 'px'
       if (win.origin && !isPhone()) {
         // grow out of the exact spot that was clicked
         node.style.transformOrigin = `${win.origin.x - node.offsetLeft}px ${win.origin.y - node.offsetTop}px`
@@ -56,6 +57,8 @@ function Win({ win, onClose, onFocus, title, kicker, actions, children }) {
   return (
     <div
       ref={el}
+      data-id={win.id}
+      data-carry={win.carry || undefined}
       className={`win win--${win.kind}${win.origin && !win.drag ? ' win--from-origin' : ''}${win.closing ? ' win--closing' : ''}`}
       style={{ zIndex: win.z }}
       onPointerDown={() => onFocus(win.id)}
@@ -84,15 +87,37 @@ function Win({ win, onClose, onFocus, title, kicker, actions, children }) {
   )
 }
 
+// A live site in a window. The window is narrower than a desktop screen, so the page is laid
+// out at desktop width and scaled to fit; on a phone it is shown at its own size.
+const DESKTOP = 1120
+function SiteFrame({ src, title }) {
+  const frame = useRef(null)
+  useLayoutEffect(() => {
+    const el = frame.current
+    const stage = el.parentElement
+    const fit = () => {
+      const scale = isPhone() ? 1 : Math.min(1, stage.clientWidth / DESKTOP)
+      el.style.width = stage.clientWidth / scale + 'px'
+      el.style.height = stage.clientHeight / scale + 'px'
+      el.style.transform = scale < 1 ? `scale(${scale})` : ''
+    }
+    fit()
+    const watch = new ResizeObserver(fit)
+    watch.observe(stage)
+    return () => watch.disconnect()
+  }, [])
+  return <iframe ref={frame} src={src} title={title} loading="lazy" />
+}
+
 function ProjectBody({ project }) {
   return (
-    <div className="proj">
+    <div className={project.embed ? 'proj proj--live' : 'proj'}>
       <div
         className="proj__stage"
         style={project.mock.shot ? { background: `url(${project.mock.wide || project.mock.shot}) top / cover` } : undefined}
       >
         {project.embed && project.url ? (
-          <iframe src={project.url} title={project.name} loading="lazy" />
+          <SiteFrame src={project.url} title={project.name} />
         ) : project.mock.shot && project.url ? (
           // sites that refuse to be framed: the screenshot links out instead
           <a className="proj__shot" href={project.url} target="_blank" rel="noreferrer" aria-label={`Visit ${project.name}`} />
@@ -121,6 +146,7 @@ export default function Windows({ wins, onClose, onFocus, terminalApi }) {
           win={w}
           onClose={onClose}
           onFocus={onFocus}
+          tall={p.embed}
           title={p.name}
           kicker={p.type}
           actions={

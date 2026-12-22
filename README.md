@@ -8,7 +8,7 @@ npm run dev -- --port 5174
 npm run build
 ```
 
-- `src/data.js`: profile (set `booking` to bring back "Book a call"), projects, redesign studies, niches, outreach `prospects`
+- `src/data.js`: profile (set `booking` to bring back "Book a call"), projects, website designs, niches, outreach `prospects`
 - `src/stations.js`: the order of stations in the scene
 - `src/Devices.jsx`: the 3D laptop, phone, tablet, display, slab and monolith
 - Personalized links: `/for/<slug>` (add the slug to `prospects`)

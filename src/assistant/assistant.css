@@ -1,0 +1,198 @@
+/* Above the social taskbar (48), below the nav (50) and every window (100+). */
+.pa {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pa[data-front='true'] {
+  z-index: 5000; /* only while she holds a window */
+}
+.pa__girl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.pa__box {
+  position: absolute;
+  display: grid;
+  gap: 10px;
+  padding: 12px 15px 13px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--ink), 0 18px 34px -20px rgba(25, 28, 40, 0.5);
+  font: 500 14.5px/1.45 var(--font-body);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: none; /* gone at once: it may already be moving to the next slide's spot */
+}
+.pa__box[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.18s, transform 0.25s var(--spring);
+}
+/* the little point toward her */
+.pa__box::after {
+  content: '';
+  position: absolute;
+  bottom: 26px;
+  width: 11px;
+  height: 11px;
+  background: #fff;
+  box-shadow: 2px -2px 0 0 var(--ink);
+  transform: rotate(45deg);
+}
+.pa__box[data-side='right']::after {
+  right: -6px;
+}
+.pa__box[data-side='left']::after {
+  left: -6px;
+  transform: rotate(225deg);
+}
+.pa__box[data-side='none']::after {
+  bottom: -6px;
+  left: 50%;
+  transform: rotate(135deg);
+}
+.pa__box p {
+  margin: 0;
+}
+.pa__box i {
+  font-style: normal;
+  opacity: 0;
+}
+.pa__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pa__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #f3f2ef;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  font: 600 13px/1 var(--font-body);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.pa__btn:hover {
+  background: #e4e2dd;
+}
+.pa__btn[data-main='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.pa__btn[data-main='true']:hover {
+  background: var(--accent);
+}
+.pa__box[data-on='true'] .pa__btn {
+  pointer-events: auto;
+}
+.pa__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* tucked away: just her face */
+.pa-face {
+  position: fixed;
+  z-index: 49;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--hair), 0 14px 26px -16px rgba(25, 28, 40, 0.55);
+  font: 600 13px/1 var(--font-body);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.9);
+  transition: opacity 0.2s, transform 0.4s var(--spring), visibility 0s 0.2s;
+}
+.pa-face[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.2s, transform 0.4s var(--spring);
+}
+.pa-face canvas {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+.pa-face span {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.35s ease, padding 0.35s ease;
+}
+@media (hover: hover) {
+  .pa-face:hover span {
+    max-width: 130px;
+    padding: 0 18px 0 6px;
+  }
+}
+.pa-face:focus-visible span {
+  max-width: 130px;
+  padding: 0 18px 0 6px;
+}
+
+/* the social icons along the bottom rest while she stands there */
+html[data-pa='on'] .dock {
+  display: none;
+}
+
+/* she steps aside for any window she did not bring in herself */
+body[data-windows='true'] .pa:not([data-front='true']),
+body[data-windows='true'] .pa-face {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .pa__box {
+    gap: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    line-height: 1.38;
+  }
+  .pa__row {
+    gap: 6px;
+  }
+  .pa__btn {
+    min-height: 36px;
+    padding: 0 12px;
+  }
+  .pa-face,
+  .pa-face canvas {
+    height: 46px;
+  }
+  .pa-face canvas {
+    width: 46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa__box,
+  .pa-face,
+  .pa-face span {
+    transition: none;
+  }
+}

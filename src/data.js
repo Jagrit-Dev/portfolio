@@ -7,6 +7,8 @@ export const profile = {
   // Booking is off. Put a link here (for example 'https://cal.com/you') and every
   // "Book a call" button comes back in place of its stand-in.
   booking: null,
+  // The pixel assistant who offers visitors a tour. false removes her completely.
+  assistant: true,
   // Only links that are filled in are shown. Add a full URL to switch one on.
   socials: {
     linkedin: 'https://www.linkedin.com/in/jagrit-mondal-281710411',
@@ -66,70 +68,127 @@ export const projects = [
     note: 'A private tool. The chat shown uses sample data.',
     mock: { business: 'BookMyDeals', shot: '/shots/bookmydeals.webp', wide: '/shots/bookmydeals-wide.webp' },
   },
+]
+
+// The website design slide: concept sites first, then redesign studies.
+// The first one is what visitors see when they arrive.
+const CONCEPT_NOTE = 'A concept site, not client work.'
+const sites = [
   {
     id: 'velluto',
     name: 'Velluto',
-    type: 'Premium website, concept',
+    chip: 'Coffee atelier',
     blurb: 'A specialty coffee atelier, told as a short film: a 3D-rendered pour plays as you scroll, with an original soundtrack.',
     stack: ['Remotion', 'Three.js', 'React', 'Cloudflare'],
     url: 'https://velluto-cafe-demo.jagritmondal-csbs.workers.dev',
-    embed: true,
-    mock: { business: 'Velluto', shot: '/shots/velluto.webp' },
+    shot: '/shots/velluto.webp',
   },
   {
     id: 'forma',
     name: 'FORMA',
-    type: 'Premium website, concept',
-    blurb: 'A human performance lab where members are scanned, measured and programmed. A 42,000-point body scan anchors the page, and the numbers come alive as you scroll.',
+    chip: 'Performance lab',
+    blurb: 'A human performance lab where members are scanned, measured and programmed. A 42,000-point body scan anchors the page.',
     stack: ['Three.js', 'React', 'GSAP', 'Cloudflare'],
     url: 'https://forma-fitness-demo.jagritmondal-csbs.workers.dev',
-    embed: true,
-    mock: { business: 'FORMA', shot: '/shots/forma.webp' },
+    shot: '/shots/forma.webp',
   },
-]
+].map((c) => ({
+  ...c,
+  type: 'Concept website',
+  embed: true,
+  note: CONCEPT_NOTE,
+  mock: { business: c.name, shot: c.shot },
+}))
 
-// Redesign studies from client-projects/demos. They were made for real firms that did not
-// commission them, so the names, places and numbers in the shots are invented. Keep it that
-// way: no firm names and no links to the private demo host here.
-const STUDY_NOTE = 'A self-started redesign study, not client work. Names and details are invented.'
-export const concepts = [
+// Redesign studies. They were first made for real firms that did not commission them, so the
+// copies in public/sites and their pictures use invented names, places and numbers. Those
+// copies are generated: do not edit them by hand, and never put a real firm's name in here.
+const STUDY_NOTE = 'Self-started, not client work. Names are invented.'
+const studies = [
+  {
+    id: 'front-porch',
+    name: 'The front porch',
+    chip: 'Family insurer',
+    blurb: 'A family insurance agency told on one drawn porch. Scroll, and the years, the seasons and the family move on.',
+    site: 'porch',
+  },
+  {
+    id: 'odometer',
+    name: 'The honest estimate',
+    chip: 'Local garage',
+    blurb: 'A neighbourhood garage as an estimate slip. Roll the odometer to your mileage and see what is due and what it costs.',
+    site: 'odometer',
+  },
   {
     id: 'yellow-pad',
     name: 'The yellow pad',
     chip: 'Law firm',
     blurb: 'A law firm as one legal pad. Write your problem in plain words; it marks what matters and fills in who to call.',
-    shot: '/shots/pad.webp',
+    site: 'pad',
   },
   {
     id: 'jar-test',
     name: 'The jar test',
     chip: 'Water treatment',
     blurb: 'A water-treatment supplier as a lab bench. Add grit, oil or metals to the beaker, then watch it treated clear.',
-    shot: '/shots/jar.webp',
+    site: 'jar',
   },
   {
     id: 'the-door',
     name: 'Your name on the door',
     chip: 'Office park',
     blurb: 'An office park that starts with your company. Type its name and it is engraved on the brass plate of the suite door.',
-    shot: '/shots/door.webp',
+    site: 'door',
   },
   {
     id: 'ground-truth',
     name: 'Ground truth',
     chip: 'Land surveyor',
     blurb: 'A survey firm drawn as a marked-up topographic sheet, with contour lines generated in code.',
-    shot: '/shots/ground.webp',
+    site: 'ground',
+  },
+  {
+    id: 'clear-glass',
+    name: 'Clear the glass',
+    chip: 'Real estate',
+    blurb: 'A real estate office behind a misted window. Say what you are doing, and the fog lifts from that part of the street.',
+    site: 'window',
+  },
+  {
+    id: 'wallet',
+    name: 'Every card in your wallet',
+    chip: 'Benefits agency',
+    blurb: 'A benefits agency as a leather wallet. Say who the cover is for, and it fills with the right cards.',
+    site: 'wallet',
+  },
+  {
+    id: 'press',
+    name: 'Run it through the press',
+    chip: 'Label printer',
+    blurb: 'A label printer you can run yourself. Add ink colours one station at a time and watch the label build up.',
+    site: 'press',
+  },
+  {
+    id: 'drawing-set',
+    name: 'The drawing set',
+    chip: 'Architects',
+    blurb: 'An architecture practice laid out as a set of construction drawings, with every project drawn to one scale.',
+    site: 'drawing',
   },
 ].map((c) => ({
   ...c,
   type: 'Redesign study',
   stack: ['HTML', 'CSS', 'JavaScript'],
-  url: null,
-  embed: false,
+  url: `/sites/${c.site}/index.html`,
+  embed: true,
+  shot: `/shots/${c.site}.webp`,
   note: STUDY_NOTE,
-  mock: { business: c.name, shot: c.shot },
+  mock: { business: c.name, shot: `/shots/${c.site}.webp` },
 }))
+
+// All of them are cards on /designs; the first few are also on the slide.
+export const concepts = [...sites, ...studies]
+export const featured = concepts.slice(0, 4)
 
 // anything that can open in a project window
 export const findWork = (id) => [...projects, ...concepts].find((p) => p.id === id)

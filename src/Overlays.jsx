@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, ArrowsOut, CalendarBlank, Check, Copy, EnvelopeSimple, LinkSimple, Shuffle, TerminalWindow } from '@phosphor-icons/react'
-import { ACCENTS, LAYOUTS, concepts, demoNiches, niches, profile, projects } from './data'
+import { ACCENTS, LAYOUTS, concepts, demoNiches, featured, niches, profile, projects } from './data'
 import { SOCIALS } from './socials'
 import { stationIndex } from './stations'
 
@@ -144,7 +144,7 @@ function BookOr({ children }) {
   )
 }
 
-export default function Overlays({ demo, setDemo, concept, setConcept, prospect, onOpenProject, onOpenTerminal, onOpenDemo, goTo }) {
+export default function Overlays({ demo, setDemo, concept, setConcept, prospect, onOpenProject, onOpenTerminal, onOpenDemo, onViewAll, goTo }) {
   const shown = demo.business.trim() || niches[demo.niche].brand
   return (
     <div className="overlays">
@@ -203,24 +203,39 @@ export default function Overlays({ demo, setDemo, concept, setConcept, prospect,
         )
       })}
 
-      <Section i={stationIndex('concepts')}>
-        <p className="meta">Redesign study, not client work</p>
-        <h2>{concept.name}</h2>
-        <p className="lede">{concept.blurb}</p>
-        <div className="chips chips--pick" role="group" aria-label="Redesign studies">
-          {concepts.map((c) => (
+      <Section i={stationIndex('concepts')} kind="design">
+        <h2>Website design.</h2>
+        <div className="chips chips--pick" role="group" aria-label="Website designs">
+          {featured.map((c) => (
             <button key={c.id} type="button" className="chip" aria-pressed={c.id === concept.id} onClick={() => setConcept(c)}>
               {c.chip}
             </button>
           ))}
         </div>
+        <div className="design" aria-live="polite">
+          <p className="meta">{concept.type}</p>
+          <h3>{concept.name}</h3>
+          <p className="lede">{concept.blurb}</p>
+        </div>
         <div className="row">
           <button className="btn" onClick={(e) => onOpenProject(concept, null, originOf(e))}>
-            Open study
+            Open the site
             <ArrowUpRight weight="bold" size={18} />
           </button>
+          <a
+            className="more"
+            href="/designs"
+            onClick={(e) => {
+              if (e.ctrlKey || e.metaKey || e.shiftKey) return // new tab, as usual
+              e.preventDefault()
+              onViewAll()
+            }}
+          >
+            View all {concepts.length} designs
+            <ArrowRight weight="bold" size={16} />
+          </a>
         </div>
-        <p className="hint">Self-started. Names and details are invented.</p>
+        <p className="hint">{concept.note}</p>
       </Section>
 
       <Section i={stationIndex('demo')} kind="demo">

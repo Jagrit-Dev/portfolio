@@ -320,7 +320,7 @@ function ReadyProbe({ onProgress, onReady }) {
   return null
 }
 
-export default function Scene({ scroll, scrollerRef, demo, concept, onOpenProject, onOpenTerminal, railRef, onReady, onProgress, onStation }) {
+export default function Scene({ scroll, scrollerRef, demo, concept, onOpenProject, onOpenTerminal, railRef, onReady, onProgress, onStation, paused }) {
   const narrow = typeof window !== 'undefined' && window.innerWidth < 768
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -330,6 +330,7 @@ export default function Scene({ scroll, scrollerRef, demo, concept, onOpenProjec
   return (
     <Canvas
       dpr={dpr}
+      frameloop={paused ? 'never' : 'always'}
       onCreated={() => onProgress?.(78, 'Setting up the studio')}
       camera={{ fov: 32, position: [0, 0.8, 14], near: 0.1, far: 90 }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}

@@ -38,23 +38,7 @@ export const STATIONS = [
     ],
   },
   {
-    key: 'velluto', label: 'Velluto', kind: 'tablet', project: 'velluto',
-    size: 1.42, lift: 0.5, off: 2.5,
-    props: [
-      { t: 'orb', gap: 0.9, y: 2.8, z: -5, s: 0.7 },
-      { t: 'pill', gap: 1.1, y: -1.9, z: -3.6, s: 0.5 },
-    ],
-  },
-  {
-    key: 'forma', label: 'FORMA', kind: 'display', project: 'forma',
-    size: 1.0, lift: 0.15, off: 2.5,
-    props: [
-      { t: 'ring', gap: 0.8, y: 2.2, z: -5, s: 0.9 },
-      { t: 'orb', gap: 1.0, y: -1.5, z: -3.8, s: 0.45 },
-    ],
-  },
-  {
-    key: 'concepts', label: 'Redesign studies', kind: 'slab',
+    key: 'concepts', label: 'Website design', kind: 'slab',
     size: 1.05, lift: 0.4, off: 2.5,
     props: [
       { t: 'pill', gap: 0.6, y: 2.3, z: -4.8, s: 0.6 },

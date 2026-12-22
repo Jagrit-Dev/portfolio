@@ -14,7 +14,7 @@ const KINDS = [
   { key: 'sites', label: 'Websites', tint: 'cafe', Icon: Browser },
 ]
 const SWAP_MS = 2400
-const HIDE = '.win, .boot, .dock'
+const HIDE = '.win, .boot, .dock, .pa, .pa-face, .gallery'
 const DIM = '.st__inner, .nav, .rail'
 
 export default function Tags() {

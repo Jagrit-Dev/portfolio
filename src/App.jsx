@@ -3,10 +3,12 @@ import { CalendarBlank, CaretLeft, CaretRight, EnvelopeSimple, SpeakerHigh, Spea
 import { sound } from './sound'
 import { STATIONS, stationIndex } from './stations'
 const Scene = lazy(() => import('./Scene'))
+const Assistant = lazy(() => import('./assistant/Assistant'))
 import Overlays from './Overlays'
 import Tags from './Tags'
 import Dock from './Dock'
 import Windows from './Windows'
+import Gallery from './Gallery'
 import { concepts, findProspect, profile, projects } from './data'
 
 // Nav links: `at` lists the stations each one covers, so it stays lit across them.
@@ -15,6 +17,9 @@ const NAV_LINKS = [
   { label: 'Live demo', target: 'demo', at: [stationIndex('demo')] },
   { label: 'Contact', target: 'contact', at: [stationIndex('contact')] },
 ]
+
+const GALLERY = '/designs'
+const atGallery = () => window.location.pathname.replace(/\/$/, '') === GALLERY
 
 // Loading screen with a real progress bar. The number eases toward the target
 // by writing straight to the DOM, so it never re-renders per frame.
@@ -68,10 +73,38 @@ export default function App() {
   })
   // which redesign study is on the glass slab
   const [concept, setConcept] = useState(concepts[0])
+  // the page with every website design; it has its own address, so Back and shared links work
+  const [gallery, setGallery] = useState(atGallery)
+  const galleryPushed = useRef(false)
+  useEffect(() => {
+    const sync = () => {
+      galleryPushed.current = false
+      setGallery(atGallery())
+    }
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
+  useEffect(() => {
+    document.body.dataset.gallery = String(gallery)
+    document.title = gallery ? `Website designs | ${profile.name}` : `${profile.name} | Products worth touching`
+  }, [gallery])
+  const openGallery = () => {
+    window.history.pushState(null, '', GALLERY)
+    galleryPushed.current = true
+    setGallery(true)
+  }
+  const closeGallery = () => {
+    if (galleryPushed.current) return window.history.back()
+    window.history.replaceState(null, '', '/')
+    setGallery(false)
+  }
+  // Mika, while she is out: she brings every window in herself (see assistant/tour.js)
+  const carrier = useRef(null)
   const z = useRef(100)
   const slot = useRef(0)
   const railRef = useRef(null)
   const [ready, setReady] = useState(false)
+  const readyAt = useRef(0)
   const [peek, setPeek] = useState(false)
   // which station is in view; the island's label and actions follow it
   const [station, setStation] = useState(0)
@@ -106,7 +139,10 @@ export default function App() {
   const finishBoot = useCallback(() => {
     bump(100, 'Ready')
     const wait = Math.max(500, 1100 - (performance.now() - bootStart.current))
-    setTimeout(() => setReady(true), wait)
+    setTimeout(() => {
+      readyAt.current = performance.now()
+      setReady(true)
+    }, wait)
   }, [bump])
   // hero text waits (hidden) while loading, then plays its entrance once the loader lifts
   useLayoutEffect(() => {
@@ -154,10 +190,11 @@ export default function App() {
   const open = useCallback((spec, drag, origin) => {
     z.current += 1
     const zi = z.current
+    const carry = !drag && !!carrier.current?.()
     sound.open()
     setWins((ws) => {
       if (ws.some((w) => w.id === spec.id)) return ws.map((w) => (w.id === spec.id ? { ...w, z: zi, closing: false } : w))
-      return [...ws, { ...spec, z: zi, slot: slot.current++, drag: drag || null, origin: origin || null }]
+      return [...ws, { ...spec, z: zi, slot: slot.current++, carry, drag: drag || null, origin: origin || null }]
     })
   }, [])
   const openProject = useCallback(
@@ -249,7 +286,9 @@ export default function App() {
 
   // the stage softly recedes while any window is open
   useEffect(() => {
-    document.body.dataset.windows = String(wins.some((w) => !w.closing))
+    // (a window Mika is still fetching does not count: she switches this on as it comes into view)
+    const inView = (w) => !w.carry || document.querySelector(`.win[data-id="${CSS.escape(w.id)}"]`)?.style.visibility === 'visible'
+    document.body.dataset.windows = String(wins.some((w) => !w.closing && inView(w)))
   }, [wins])
   const focus = useCallback((id) => {
     z.current += 1
@@ -307,7 +346,7 @@ export default function App() {
 
   return (
     <>
-      <header className="nav">
+      <header className="nav" inert={gallery}>
         <div
           className="isl"
           ref={islandRef}
@@ -402,9 +441,9 @@ export default function App() {
       </header>
 
       <Tags />
-      <Dock peek={peek} scrollerRef={scrollerRef} />      <Boot progress={boot.value} label={boot.label} done={ready} />
+      <Dock peek={peek} scrollerRef={scrollerRef} />      <Boot progress={boot.value} label={boot.label} done={ready || gallery} />
 
-      <div className="canvas-wrap" data-ready={ready}>
+      <div className="canvas-wrap" data-ready={ready} inert={gallery}>
         <Suspense fallback={null}>
           <Scene
             scroll={scroll}
@@ -417,11 +456,12 @@ export default function App() {
             onStation={setStation}
             onProgress={bump}
             onReady={finishBoot}
+            paused={gallery && ready}
           />
         </Suspense>
       </div>
 
-      <div className="scroller" ref={scrollerRef} onScroll={onScroll}>
+      <div className="scroller" ref={scrollerRef} onScroll={onScroll} inert={gallery}>
         {/* one full-height snap point per station */}
         {STATIONS.map((s) => (
           <div className="snap" key={s.key} />
@@ -435,11 +475,12 @@ export default function App() {
           onOpenProject={openProject}
           onOpenDemo={openDemo}
           onOpenTerminal={openHello}
+          onViewAll={openGallery}
           goTo={goTo}
         />
       </div>
 
-      <nav className="rail" ref={railRef} aria-label="Stations">
+      <nav className="rail" ref={railRef} aria-label="Stations" inert={gallery}>
         <i className="rail__line" />
         {STATIONS.map((s, i) => (
           <button key={s.key} data-active={i === 0} onClick={() => goTo(i)} aria-label={s.label}>
@@ -447,6 +488,31 @@ export default function App() {
           </button>
         ))}
       </nav>
+
+      {gallery && <Gallery onOpen={openProject} onBack={closeGallery} />}
+
+      {/* she arrives only after everything else is on screen */}
+      {profile.assistant && ready && (
+        <Suspense fallback={null}>
+          <Assistant
+            station={station}
+            wins={wins}
+            scroll={scroll}
+            scrollerRef={scrollerRef}
+            readyAt={readyAt.current}
+            quiet={!!prospect}
+            goTo={goTo}
+            openProject={openProjectById}
+            closeWindow={close}
+            demo={demo}
+            setDemo={setDemo}
+            concept={concept}
+            setConcept={setConcept}
+            gallery={gallery}
+            carrier={carrier}
+          />
+        </Suspense>
+      )}
 
       <Windows wins={wins} onClose={close} onFocus={focus} terminalApi={terminalApi} />
     </>
