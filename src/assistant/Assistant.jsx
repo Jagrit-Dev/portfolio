@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createEngine } from './engine'
 import { createTour } from './tour'
 import { STATIONS } from '../stations'
-import { featured, profile } from '../data'
+import { featured, profile, projects } from '../data'
 import './assistant.css'
 
 const KEY = 'jm-assistant'
@@ -35,7 +35,6 @@ export default function Assistant(props) {
   const button = useRef(null)
   const face = useRef(null)
   const tour = useRef(null)
-  const touched = useRef(false)
   const [mode, setMode] = useState('off')
   const [controls, setControls] = useState([])
 
@@ -59,6 +58,7 @@ export default function Assistant(props) {
       api: {
         stations: STATIONS,
         concepts: featured,
+        projects: projects.map((w) => w.id),
         email: profile.email,
         scroll: props.scroll,
         remember,
@@ -68,6 +68,7 @@ export default function Assistant(props) {
         closeWindow: (id) => now().closeWindow(id),
         windows: () => now().wins.filter((w) => !w.closing),
         gallery: () => now().gallery,
+        surprise: () => window.dispatchEvent(new Event('designs:surprise')),
         // the window's element, once React has put it on the page
         windowEl: async (id) => {
           for (let n = 0; n < 60; n++) {
@@ -79,21 +80,11 @@ export default function Assistant(props) {
         },
         concept: () => now().concept,
         setConcept: (c) => now().setConcept(c),
-        demo: () => now().demo,
-        setDemo: (d) => now().setDemo(d),
-        demoTouched: () => touched.current,
       },
     })
     tour.current = t
     carrier.current = t.carries
 
-    const touch = (e) => {
-      if (!e.target.closest?.('.st--demo .st__inner')) return
-      touched.current = true
-      t.onDemoTouch()
-    }
-    document.addEventListener('pointerdown', touch)
-    document.addEventListener('focusin', touch)
     window.addEventListener('resize', t.onResize)
 
     // The greeting: after the social icons have had their moment, and only for someone still on the first slide.
@@ -106,7 +97,7 @@ export default function Assistant(props) {
         const g = face.current.getContext('2d')
         g.imageSmoothingQuality = 'high'
         g.drawImage(engine.clips.idle.img, sx + w / 2 - 66, sy + 2, 132, 132, 0, 0, face.current.width, face.current.height)
-        const ask = !quiet && remembered() !== 'no'
+        const ask = !quiet && !now().gallery && remembered() !== 'no' // on /designs she is simply there
         const wait = ask ? Math.max(0, 5200 - (performance.now() - props.readyAt)) : 0
         timer = setTimeout(() => {
           const n = now()
@@ -120,8 +111,6 @@ export default function Assistant(props) {
       gone = true
       carrier.current = null
       clearTimeout(timer)
-      document.removeEventListener('pointerdown', touch)
-      document.removeEventListener('focusin', touch)
       window.removeEventListener('resize', t.onResize)
       delete document.documentElement.dataset.pa
       engine.destroy()

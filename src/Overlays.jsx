@@ -1,10 +1,8 @@
 import { useState } from 'react'
-import { ArrowRight, ArrowUpRight, ArrowsOut, CalendarBlank, Check, Copy, EnvelopeSimple, LinkSimple, Shuffle, TerminalWindow } from '@phosphor-icons/react'
-import { ACCENTS, LAYOUTS, concepts, demoNiches, featured, niches, profile, projects } from './data'
+import { ArrowRight, ArrowUpRight, CalendarBlank, Check, Copy, EnvelopeSimple, TerminalWindow } from '@phosphor-icons/react'
+import { concepts, featured, profile, projects } from './data'
 import { SOCIALS } from './socials'
 import { stationIndex } from './stations'
-
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourbusiness'
 
 // A headline word that rises out of a mask (see .w in the stylesheet).
 function Word({ i, children }) {
@@ -24,8 +22,6 @@ function Section({ i, kind, children }) {
     </section>
   )
 }
-
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
 
 // The email address as a mail link, with a one-tap copy and a small confirmation.
 function EmailCopy({ email }) {
@@ -52,82 +48,6 @@ function EmailCopy({ email }) {
   )
 }
 
-// Style layout, accent colour, shuffle, shareable link and pop-out for the demo slab.
-function DemoControls({ demo, setDemo, onOpenDemo }) {
-  const [copied, setCopied] = useState(false)
-  const layout = demo.layout || niches[demo.niche].layout
-
-  const shuffle = () => {
-    const next = pick(demoNiches.filter((n) => n.key !== demo.niche)).key
-    setDemo({ ...demo, niche: next, layout: pick(LAYOUTS).key, accent: pick(ACCENTS) })
-  }
-  const copyLink = async () => {
-    const q = new URLSearchParams({ demo: demo.niche })
-    if (demo.business.trim()) q.set('name', demo.business.trim())
-    if (demo.layout) q.set('layout', demo.layout)
-    if (demo.accent) q.set('accent', demo.accent.slice(1))
-    try {
-      await navigator.clipboard.writeText(`${window.location.origin}/?${q}`)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch {
-      /* clipboard can be blocked; nothing to do */
-    }
-  }
-
-  return (
-    <>
-      <div className="demo-opts">
-        <fieldset className="field opt-layout">
-          <legend>Style</legend>
-          <div className="seg" role="group" aria-label="Layout style">
-            {LAYOUTS.map((l) => (
-              <button
-                key={l.key}
-                type="button"
-                aria-pressed={layout === l.key}
-                onClick={() => setDemo({ ...demo, layout: l.key })}
-              >
-                {l.label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="field">
-          <legend>Accent</legend>
-          <div className="swatches" role="group" aria-label="Accent colour">
-            {ACCENTS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className="swatch"
-                style={{ '--c': c }}
-                aria-label={`Accent ${c}`}
-                aria-pressed={demo.accent === c}
-                onClick={() => setDemo({ ...demo, accent: demo.accent === c ? null : c })}
-              />
-            ))}
-          </div>
-        </fieldset>
-      </div>
-      <div className="row">
-        <button className="btn btn--glass" onClick={shuffle}>
-          <Shuffle weight="bold" size={18} />
-          Surprise me
-        </button>
-        <button className="btn btn--glass" onClick={copyLink}>
-          {copied ? <Check weight="bold" size={18} /> : <LinkSimple weight="bold" size={18} />}
-          {copied ? 'Link copied' : 'Copy link'}
-        </button>
-        <button className="btn btn--glass" onClick={() => onOpenDemo(demo.niche, demo.business, demo.layout, demo.accent)}>
-          <ArrowsOut weight="bold" size={18} />
-          Pop it out
-        </button>
-      </div>
-    </>
-  )
-}
-
 const originOf = (e) => {
   const r = e.currentTarget.getBoundingClientRect()
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
@@ -144,8 +64,7 @@ function BookOr({ children }) {
   )
 }
 
-export default function Overlays({ demo, setDemo, concept, setConcept, prospect, onOpenProject, onOpenTerminal, onOpenDemo, onViewAll, goTo }) {
-  const shown = demo.business.trim() || niches[demo.niche].brand
+export default function Overlays({ concept, setConcept, prospect, onOpenProject, onOpenTerminal, onViewAll, goTo }) {
   return (
     <div className="overlays">
       <Section i={0}>
@@ -236,38 +155,6 @@ export default function Overlays({ demo, setDemo, concept, setConcept, prospect,
           </a>
         </div>
         <p className="hint">{concept.note}</p>
-      </Section>
-
-      <Section i={stationIndex('demo')} kind="demo">
-        <h2>Watch a site build itself.</h2>
-        <p className="lede">A small generator I made. Pick a trade, type any name, and the page rebuilds live.</p>
-        <label className="field">
-          <span>Business name</span>
-          <input
-            value={demo.business}
-            onChange={(e) => setDemo({ ...demo, business: e.target.value })}
-            placeholder={niches[demo.niche].brand}
-            maxLength={36}
-          />
-        </label>
-        <fieldset className="field">
-          <legend>Trade</legend>
-          <div className="chips chips--pick">
-            {demoNiches.map((n) => (
-              <button
-                key={n.key}
-                type="button"
-                className="chip"
-                aria-pressed={demo.niche === n.key}
-                onClick={() => setDemo({ ...demo, niche: n.key })}
-              >
-                {n.label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <DemoControls demo={demo} setDemo={setDemo} onOpenDemo={onOpenDemo} />
-        <span className="url">{`https://${slug(shown)}.com`}</span>
       </Section>
 
       <Section i={stationIndex('contact')}>

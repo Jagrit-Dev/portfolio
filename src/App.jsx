@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CalendarBlank, CaretLeft, CaretRight, EnvelopeSimple, SpeakerHigh, SpeakerSlash, TerminalWindow } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, SpeakerHigh, SpeakerSlash, TerminalWindow } from '@phosphor-icons/react'
 import { sound } from './sound'
 import { STATIONS, stationIndex } from './stations'
 const Scene = lazy(() => import('./Scene'))
@@ -13,8 +13,7 @@ import { concepts, findProspect, profile, projects } from './data'
 
 // Nav links: `at` lists the stations each one covers, so it stays lit across them.
 const NAV_LINKS = [
-  { label: 'Work', target: 'work', at: STATIONS.map((_, i) => i).slice(1, stationIndex('demo')) },
-  { label: 'Live demo', target: 'demo', at: [stationIndex('demo')] },
+  { label: 'Work', target: 'work', at: STATIONS.map((_, i) => i).slice(1, stationIndex('contact')) },
   { label: 'Contact', target: 'contact', at: [stationIndex('contact')] },
 ]
 
@@ -65,12 +64,6 @@ function Boot({ progress, label, done }) {
 export default function App() {
   const prospect = useMemo(findProspect, [])
   const [wins, setWins] = useState([])
-  const [demo, setDemo] = useState({
-    niche: prospect?.niche || 'bakery',
-    business: prospect?.business || '',
-    layout: prospect?.layout || null,
-    accent: prospect?.accent || null,
-  })
   // which redesign study is on the glass slab
   const [concept, setConcept] = useState(concepts[0])
   // the page with every website design; it has its own address, so Back and shared links work
@@ -202,6 +195,7 @@ export default function App() {
     [open],
   )
   const openProjectById = useCallback((id) => open({ id: 'p:' + id, kind: 'project', ref: id }), [open])
+  // the mock site a personalized /for/<slug> link opens
   const openDemo = useCallback(
     (niche, business, layout, accent) =>
       open({
@@ -306,7 +300,6 @@ export default function App() {
   const terminalApi = useMemo(
     () => ({
       openProject: openProjectById,
-      openDemo,
       closeAll: () => setWins([]),
       tidy: () =>
         document.querySelectorAll('.win').forEach((el, i) => {
@@ -323,7 +316,7 @@ export default function App() {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [openProjectById, openDemo],
+    [openProjectById],
   )
 
   useEffect(() => {
@@ -423,18 +416,6 @@ export default function App() {
                   Open project
                 </button>
               )}
-              {station === stationIndex('demo') &&
-                (profile.booking ? (
-                  <a className="btn btn--sm" href={profile.booking} target="_blank" rel="noreferrer">
-                    <CalendarBlank weight="regular" size={18} />
-                    Book a call
-                  </a>
-                ) : (
-                  <a className="btn btn--sm" href={`mailto:${profile.email}`}>
-                    <EnvelopeSimple weight="regular" size={18} />
-                    Say hello
-                  </a>
-                ))}
             </div>
           </div>
         </div>
@@ -448,7 +429,6 @@ export default function App() {
           <Scene
             scroll={scroll}
             scrollerRef={scrollerRef}
-            demo={demo}
             concept={concept}
             onOpenProject={openProject}
             onOpenTerminal={openHello}
@@ -467,13 +447,10 @@ export default function App() {
           <div className="snap" key={s.key} />
         ))}
         <Overlays
-          demo={demo}
-          setDemo={setDemo}
           concept={concept}
           setConcept={setConcept}
           prospect={prospect}
           onOpenProject={openProject}
-          onOpenDemo={openDemo}
           onOpenTerminal={openHello}
           onViewAll={openGallery}
           goTo={goTo}
@@ -489,7 +466,7 @@ export default function App() {
         ))}
       </nav>
 
-      {gallery && <Gallery onOpen={openProject} onBack={closeGallery} />}
+      {gallery && <Gallery onOpen={openProject} onBack={closeGallery} quiet={wins.some((w) => !w.closing)} />}
 
       {/* she arrives only after everything else is on screen */}
       {profile.assistant && ready && (
@@ -504,8 +481,6 @@ export default function App() {
             goTo={goTo}
             openProject={openProjectById}
             closeWindow={close}
-            demo={demo}
-            setDemo={setDemo}
             concept={concept}
             setConcept={setConcept}
             gallery={gallery}

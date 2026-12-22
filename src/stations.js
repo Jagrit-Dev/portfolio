@@ -46,14 +46,6 @@ export const STATIONS = [
     ],
   },
   {
-    key: 'demo', label: 'Live demo', kind: 'slab',
-    size: 1.05, lift: 0.4, off: 2.5,
-    props: [
-      { t: 'orb', gap: 0.5, y: 2.2, z: -5, s: 0.75 },
-      { t: 'ring', gap: 1.0, y: -1.5, z: -3.6, s: 0.5 },
-    ],
-  },
-  {
     key: 'contact', label: 'Contact', kind: 'monolith',
     size: 1.0, lift: 0.15, off: 2.5,
     props: [

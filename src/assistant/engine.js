@@ -4,7 +4,7 @@
 // Her drawings change 10-16 times a second; her position changes every screen frame.
 
 const TALL = 262 // her height in the sheets, in drawing pixels
-const PAD = { l: 190, r: 270, t: 300, b: 22 } // room around her feet inside the canvas
+const PAD = { l: 190, r: 270, t: 300, b: 104 } // room around her feet inside the canvas
 
 // Thrown inside a scene when a newer scene has taken over. runScene swallows it.
 export class Stop extends Error {}
@@ -183,6 +183,28 @@ export function createEngine({ canvas, bubble, text, live }) {
   }
   // where the hand is, in screen pixels (side moves only)
   const handX = () => girl.x + (girl.clip?.f[girl.i][6] ?? 0) * scale * (girl.flip ? -1 : 1)
+  // how high she holds a window in this move, in screen pixels
+  const gripY = (name) => girl.y + clips[name].f[0][7] * scale
+  // a jump from where she is to x, y, passing `over` pixels above the higher end
+  const leap = (x, y, ms, over) =>
+    guard(
+      new Promise((r) => {
+        const from = { x: girl.x, y: girl.y }
+        const top = Math.min(from.y, y) - over
+        const up = Math.sqrt(from.y - top)
+        const peak = up / (up + Math.sqrt(y - top)) // the moment she is highest, so gravity feels the same both ways
+        let t = 0
+        girl.move = (dt) => {
+          t = Math.min(1, t + (dt * 1000) / ms)
+          girl.x = from.x + (x - from.x) * t
+          girl.y = t < peak ? top + (from.y - top) * (1 - t / peak) ** 2 : top + (y - top) * ((t - peak) / (1 - peak)) ** 2
+          if (t === 1) {
+            girl.move = null
+            r()
+          }
+        }
+      }),
+    )
 
   // ---- speech ----
   async function say(line, hold) {
@@ -211,7 +233,7 @@ export function createEngine({ canvas, bubble, text, live }) {
   }
 
   return {
-    girl, clips, calm, guard, load, set, once, act, settle, glide, show, say, hush, wait, cancel, runScene, handX,
+    girl, clips, calm, guard, load, set, once, act, settle, glide, leap, show, say, hush, wait, cancel, runScene, handX, gripY,
     get scale() {
       return scale
     },

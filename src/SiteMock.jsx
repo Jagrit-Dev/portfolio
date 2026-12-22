@@ -5,7 +5,7 @@ const ART = { bakery: Bread, dental: Tooth, gym: Barbell, law: Scales, plumber: 
 
 // A real, working mini website rendered from a niche config.
 // Container units (cqw) let it scale to any window or frame size.
-// `layout` and `accent` optionally override the niche defaults (the demo station uses them).
+// `layout` and `accent` optionally override the niche defaults (a personalized link can set them).
 export default function SiteMock({ niche = 'bakery', business, layout, accent }) {
   const n = niches[niche] || niches.bakery
   const name = (business || '').trim() || n.brand

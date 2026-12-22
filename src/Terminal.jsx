@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { concepts, demoNiches, niches, profile, projects } from './data'
+import { concepts, profile, projects } from './data'
 
 const HELP = [
   ['about', 'who I am'],
   ['ls', 'list my projects'],
   ['open <name>', 'open a project window'],
-  ['niches', 'list demo niches'],
-  ['demo <niche> [business]', 'build a live demo site'],
   ['say hello', 'send me a message'],
-  ['goto <place>', 'jump: home, demo, contact'],
+  ['goto <place>', 'jump: home, work, contact'],
   ['theme', 'swap the accent colour'],
   ['tidy', 'arrange open windows'],
   ['closeall', 'close all windows'],
@@ -88,15 +86,6 @@ export default function Terminal({ api, seed }) {
         api.openProject(p.id)
         return print({ k: 'ok', t: `Opening ${p.name}.` })
       }
-      case 'niches':
-        return print(...demoNiches.map((n) => ({ k: 'out', t: `${n.key.padEnd(12)}${n.label}` })))
-      case 'demo': {
-        const [key, ...biz] = rest
-        if (!key || !niches[key] || niches[key].hidden)
-          return print({ k: 'err', t: 'Usage: demo <niche> [business name]. See niches.' })
-        api.openDemo(key, biz.join(' '))
-        return print({ k: 'ok', t: `Built a ${niches[key].label.toLowerCase()} site${biz.length ? ' for ' + biz.join(' ') : ''}.` })
-      }
       case 'say':
       case 'hello':
       case 'hire':
@@ -106,8 +95,8 @@ export default function Terminal({ api, seed }) {
           { k: 'ask', t: HELLO_STEPS[0][1] },
         )
       case 'goto':
-        if (!['home', 'demo', 'contact'].includes(arg.toLowerCase()))
-          return print({ k: 'err', t: 'Try: goto home, goto demo or goto contact.' })
+        if (!['home', 'work', 'contact'].includes(arg.toLowerCase()))
+          return print({ k: 'err', t: 'Try: goto home, goto work or goto contact.' })
         api.goTo(arg.toLowerCase())
         return print({ k: 'ok', t: 'On our way.' })
       case 'theme':

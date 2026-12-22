@@ -78,6 +78,7 @@ const sites = [
     id: 'velluto',
     name: 'Velluto',
     chip: 'Coffee atelier',
+    trick: 'Scroll, and the coffee pours.',
     blurb: 'A specialty coffee atelier, told as a short film: a 3D-rendered pour plays as you scroll, with an original soundtrack.',
     stack: ['Remotion', 'Three.js', 'React', 'Cloudflare'],
     url: 'https://velluto-cafe-demo.jagritmondal-csbs.workers.dev',
@@ -87,6 +88,7 @@ const sites = [
     id: 'forma',
     name: 'FORMA',
     chip: 'Performance lab',
+    trick: 'Scroll, and the scan breaks into dust.',
     blurb: 'A human performance lab where members are scanned, measured and programmed. A 42,000-point body scan anchors the page.',
     stack: ['Three.js', 'React', 'GSAP', 'Cloudflare'],
     url: 'https://forma-fitness-demo.jagritmondal-csbs.workers.dev',
@@ -95,6 +97,7 @@ const sites = [
 ].map((c) => ({
   ...c,
   type: 'Concept website',
+  clip: `/clips/${c.id}.mp4`,
   embed: true,
   note: CONCEPT_NOTE,
   mock: { business: c.name, shot: c.shot },
@@ -109,6 +112,7 @@ const studies = [
     id: 'front-porch',
     name: 'The front porch',
     chip: 'Family insurer',
+    trick: 'Slide through a whole family life.',
     blurb: 'A family insurance agency told on one drawn porch. Scroll, and the years, the seasons and the family move on.',
     site: 'porch',
   },
@@ -116,6 +120,7 @@ const studies = [
     id: 'odometer',
     name: 'The honest estimate',
     chip: 'Local garage',
+    trick: 'Roll it to your mileage.',
     blurb: 'A neighbourhood garage as an estimate slip. Roll the odometer to your mileage and see what is due and what it costs.',
     site: 'odometer',
   },
@@ -123,6 +128,7 @@ const studies = [
     id: 'yellow-pad',
     name: 'The yellow pad',
     chip: 'Law firm',
+    trick: 'It writes down who to call.',
     blurb: 'A law firm as one legal pad. Write your problem in plain words; it marks what matters and fills in who to call.',
     site: 'pad',
   },
@@ -130,6 +136,7 @@ const studies = [
     id: 'jar-test',
     name: 'The jar test',
     chip: 'Water treatment',
+    trick: 'Make it murky, then treat it.',
     blurb: 'A water-treatment supplier as a lab bench. Add grit, oil or metals to the beaker, then watch it treated clear.',
     site: 'jar',
   },
@@ -137,6 +144,7 @@ const studies = [
     id: 'the-door',
     name: 'Your name on the door',
     chip: 'Office park',
+    trick: 'Type a name, get a brass plate.',
     blurb: 'An office park that starts with your company. Type its name and it is engraved on the brass plate of the suite door.',
     site: 'door',
   },
@@ -144,6 +152,7 @@ const studies = [
     id: 'ground-truth',
     name: 'Ground truth',
     chip: 'Land surveyor',
+    trick: 'Follow one plot of land, start to finish.',
     blurb: 'A survey firm drawn as a marked-up topographic sheet, with contour lines generated in code.',
     site: 'ground',
   },
@@ -151,6 +160,7 @@ const studies = [
     id: 'clear-glass',
     name: 'Clear the glass',
     chip: 'Real estate',
+    trick: 'Say what you need and the fog lifts.',
     blurb: 'A real estate office behind a misted window. Say what you are doing, and the fog lifts from that part of the street.',
     site: 'window',
   },
@@ -158,6 +168,7 @@ const studies = [
     id: 'wallet',
     name: 'Every card in your wallet',
     chip: 'Benefits agency',
+    trick: 'Fill it with the right cards.',
     blurb: 'A benefits agency as a leather wallet. Say who the cover is for, and it fills with the right cards.',
     site: 'wallet',
   },
@@ -165,6 +176,7 @@ const studies = [
     id: 'press',
     name: 'Run it through the press',
     chip: 'Label printer',
+    trick: 'Swap the inks, watch the label.',
     blurb: 'A label printer you can run yourself. Add ink colours one station at a time and watch the label build up.',
     site: 'press',
   },
@@ -172,12 +184,14 @@ const studies = [
     id: 'drawing-set',
     name: 'The drawing set',
     chip: 'Architects',
+    trick: 'Every project, drawn to one scale.',
     blurb: 'An architecture practice laid out as a set of construction drawings, with every project drawn to one scale.',
     site: 'drawing',
   },
 ].map((c) => ({
   ...c,
   type: 'Redesign study',
+  clip: `/clips/${c.site}.mp4`,
   stack: ['HTML', 'CSS', 'JavaScript'],
   url: `/sites/${c.site}/index.html`,
   embed: true,
@@ -193,7 +207,7 @@ export const featured = concepts.slice(0, 4)
 // anything that can open in a project window
 export const findWork = (id) => [...projects, ...concepts].find((p) => p.id === id)
 
-// Niches used by the live demo and by the personalized /for/<slug> links.
+// Mock sites for the personalized /for/<slug> links.
 // layout: split | center | stack. seed feeds the placeholder photo.
 export const niches = {
   bakery: {
@@ -300,10 +314,6 @@ export const niches = {
   },
 }
 
-export const demoNiches = Object.entries(niches)
-  .filter(([, n]) => !n.hidden)
-  .map(([key, n]) => ({ key, label: n.label }))
-
 // Personalized outreach links: yoursite.com/for/<slug>  (or ?for=<slug>)
 // Add one line per prospect before you call them.
 export const prospects = {
@@ -317,11 +327,8 @@ export const LAYOUTS = [
   { key: 'center', label: 'Centered' },
   { key: 'stack', label: 'Bold' },
 ]
-// Accent colours offered in the demo. All are dark enough for white button text.
-export const ACCENTS = ['#C2531A', '#0B7285', '#2F4BD8', '#1F7A3E', '#B3261E', '#1F2937']
-
-// Two ways in: a saved prospect (/for/<slug>), or a shareable demo link built by the
-// demo station: /?demo=<niche>&name=<business>&layout=<key>&accent=<hex without #>
+// Two ways in: a saved prospect (/for/<slug>), or a link that spells the
+// mock site out: /?demo=<niche>&name=<business>&layout=<key>&accent=<hex without #>
 export function findProspect() {
   const params = new URLSearchParams(window.location.search)
   const fromPath = window.location.pathname.match(/^\/for\/([^/]+)/)?.[1]
