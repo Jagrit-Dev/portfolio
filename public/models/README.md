@@ -5,18 +5,24 @@ built-in procedural device. No code changes, no config.
 
 | File | Device | Station |
 |---|---|---|
-| `laptop.glb` | laptop | Home |
-| `phone.glb` | phone | Pocket Ledger |
-| `tablet.glb` | tablet | Kiln & Crumb |
-| `display.glb` | desktop display | Pulse Fitness |
-| `slab.glb` | glass slab | Live demo |
+| `laptop.glb` | laptop | Home, Fullstroke |
+| `phone.glb` | phone | BookMyDeals |
+| `tablet.glb` | tablet | Website design |
+| `display.glb` | desktop display | MWF |
+| `slab.glb` | glass slab | not used now |
 | `monolith.glb` | acrylic monolith | Contact |
+
+`laptop.glb` is "Laptop" by Aullwen (Sketchfab, CC BY 4.0), prepared with
+`node scripts/make-laptop-glb.cjs <download> public/models/laptop.glb`. `display.glb` is
+an iMac by dub (Sketchfab, CC BY 4.0), prepared the same way with `scripts/make-display-glb.cjs`.
+`phone.glb` (iPhone by DatSketch) and `tablet.glb` (iPad by ArjB), both Sketchfab CC BY 4.0, come from
+`scripts/make-handheld-glb.cjs`. All four licences need the credit line on the contact slide (`src/Overlays.jsx`).
 
 ## The contract
 
 1. **A mesh named `Screen`.** A flat quad (or any flat mesh) where the live website should
    appear. Its position, size and orientation are read from the geometry, so you never
-   size or place the screen by hand. Works for tilted screens (an open laptop lid).
+   size or place the screen by hand. Round corners and a notch in the mesh are followed too. Works for tilted screens (an open laptop lid).
 2. **The `Screen` normal must face the viewer.** If the site shows up mirrored or not at
    all, flip the normals in Blender.
 3. **Any scale, any origin.** The model is auto-fitted to the stage width of the

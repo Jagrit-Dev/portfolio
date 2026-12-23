@@ -64,7 +64,7 @@ function Boot({ progress, label, done }) {
 export default function App() {
   const prospect = useMemo(findProspect, [])
   const [wins, setWins] = useState([])
-  // which redesign study is on the glass slab
+  // which redesign study is on the tablet
   const [concept, setConcept] = useState(concepts[0])
   // the page with every website design; it has its own address, so Back and shared links work
   const [gallery, setGallery] = useState(atGallery)
@@ -281,7 +281,11 @@ export default function App() {
   // the stage softly recedes while any window is open
   useEffect(() => {
     // (a window Mika is still fetching does not count: she switches this on as it comes into view)
-    const inView = (w) => !w.carry || document.querySelector(`.win[data-id="${CSS.escape(w.id)}"]`)?.style.visibility === 'visible'
+    const inView = (w) => {
+      if (!w.carry) return true
+      const el = document.querySelector(`.win[data-id="${CSS.escape(w.id)}"]`)
+      return el?.style.visibility === 'visible' && !el.dataset.moving
+    }
     document.body.dataset.windows = String(wins.some((w) => !w.closing && inView(w)))
   }, [wins])
   const focus = useCallback((id) => {

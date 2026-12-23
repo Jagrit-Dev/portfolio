@@ -38,8 +38,8 @@ export const STATIONS = [
     ],
   },
   {
-    key: 'concepts', label: 'Website design', kind: 'slab',
-    size: 1.05, lift: 0.4, off: 2.5,
+    key: 'concepts', label: 'Website design', kind: 'tablet',
+    size: 1.38, lift: 0.4, off: 2.5,
     props: [
       { t: 'pill', gap: 0.6, y: 2.3, z: -4.8, s: 0.6 },
       { t: 'orb', gap: 1.0, y: -1.6, z: -3.6, s: 0.5 },

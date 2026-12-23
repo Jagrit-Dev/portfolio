@@ -11,6 +11,12 @@ export const KINDS = ['laptop', 'phone', 'tablet', 'display', 'slab', 'monolith'
 // so a model of any size is scaled to sit on the stage like the originals.
 export const NOMINAL = { laptop: 3.3, phone: 1.32, tablet: 3.1, display: 4.3, slab: 4.5, monolith: 2.4 }
 
+// Models are centred by their outline; the built-in laptop stands a little higher than that.
+export const RAISE = { laptop: 0.32 }
+
+// How much of the screen's height the notch takes: the site starts below it.
+export const NOTCH = { phone: 0.043 }
+
 // CSS width the live site is laid out at on each device's screen.
 export const SCREEN_PX = { laptop: 1000, phone: 390, tablet: 900, display: 1150, slab: 1150 }
 

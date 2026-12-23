@@ -22,6 +22,7 @@ export function createEngine({ canvas, bubble, text, live }) {
   let raf = 0
   let last = 0
   let typing = 0
+  let tweens = [] // everything besides her that is moving right now
 
   // ---- loading ----
   async function load(name) {
@@ -85,6 +86,7 @@ export function createEngine({ canvas, bubble, text, live }) {
       paint()
     }
     girl.move?.(dt)
+    for (const f of [...tweens]) f(dt)
     if (girl.cycle && girl.t >= girl.cycle.end) {
       const { done } = girl.cycle
       girl.cycle = null
@@ -110,6 +112,7 @@ export function createEngine({ canvas, bubble, text, live }) {
   function cancel() {
     take += 1
     typing += 1
+    tweens = []
     girl.move = null
     girl.done = null
     girl.cycle = null
@@ -185,6 +188,37 @@ export function createEngine({ canvas, bubble, text, live }) {
   const handX = () => girl.x + (girl.clip?.f[girl.i][6] ?? 0) * scale * (girl.flip ? -1 : 1)
   // how high she holds a window in this move, in screen pixels
   const gripY = (name) => girl.y + clips[name].f[0][7] * scale
+  // the same for this very drawing, or for the first one of a move: where the thing she holds is
+  const hand = () => ({ x: handX(), y: girl.y + (girl.clip?.f[girl.i][7] ?? 0) * scale })
+  const gripAt = (name) => ({ x: clips[name].f[0][6] * scale, y: clips[name].f[0][7] * scale })
+  // calls fn(0..1) on every screen frame for ms
+  const tween = (ms, fn) =>
+    guard(
+      new Promise((r) => {
+        let t = 0
+        fn(0)
+        const step = (dt) => {
+          t = Math.min(1, t + (dt * 1000) / ms)
+          fn(t)
+          if (t < 1) return
+          tweens = tweens.filter((s) => s !== step)
+          r()
+        }
+        tweens.push(step)
+      }),
+    )
+  // checks on every screen frame, and goes on once it is true
+  const until = (check) =>
+    guard(
+      new Promise((r) => {
+        const step = () => {
+          if (!check()) return
+          tweens = tweens.filter((s) => s !== step)
+          r()
+        }
+        tweens.push(step)
+      }),
+    )
   // a jump from where she is to x, y, passing `over` pixels above the higher end
   const leap = (x, y, ms, over) =>
     guard(
@@ -233,7 +267,7 @@ export function createEngine({ canvas, bubble, text, live }) {
   }
 
   return {
-    girl, clips, calm, guard, load, set, once, act, settle, glide, leap, show, say, hush, wait, cancel, runScene, handX, gripY,
+    girl, clips, calm, guard, load, set, once, act, settle, glide, leap, show, say, hush, wait, cancel, runScene, handX, gripY, hand, gripAt, tween, until,
     get scale() {
       return scale
     },
