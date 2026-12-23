@@ -173,7 +173,17 @@ export default function Overlays({ concept, setConcept, prospect, onOpenProject,
           </button>
         </div>
         <EmailCopy email={profile.email} />
-        <p className="credit">Designed and built by {profile.name}</p>
+        <p className="credit">
+          Designed and built by {profile.name}
+          {/* the models' licences ask for this line: keep it while they are in public/models */}
+          <span>
+            3D models adapted from a <a href="https://sketchfab.com/3d-models/laptop-7d870e900889481395b4a575b9fa8c3e" target="_blank" rel="noreferrer">laptop by Aullwen</a>,{' '}
+            <a href="https://sketchfab.com/3d-models/apple-imac-27-inch-retina-5k-late-2015-3d8da1f1492e47adb4424f4208951a15" target="_blank" rel="noreferrer">display by dub</a>,{' '}
+            <a href="https://sketchfab.com/3d-models/apple-iphone-13-pro-max-4328dea00e47497dbeac73c556121bc9" target="_blank" rel="noreferrer">phone by DatSketch</a> and{' '}
+            <a href="https://sketchfab.com/3d-models/apple-ipad-pro-2020-6c744f3da64247cfb2a0cbfeaf361c87" target="_blank" rel="noreferrer">tablet by ArjB</a>,{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+          </span>
+        </p>
         {/* touch screens have no hover, so the socials sit here instead of the taskbar */}
         <div className="socials">
           {SOCIALS.map(({ key, label, href, Icon, color }) => (

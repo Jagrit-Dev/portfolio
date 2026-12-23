@@ -9,6 +9,14 @@
 .pa[data-front='true'] {
   z-index: 5000; /* only while she holds a window */
 }
+/* what she uses to bring a window in: a cord, a line, a paper plane */
+.pa__props {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
 .pa__girl {
   position: absolute;
   left: 0;

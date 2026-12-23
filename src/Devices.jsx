@@ -124,13 +124,11 @@ function Display({ niche, business, shot }) {
   )
 }
 
-// The demo slab reacts to every change: a small pulse, and its glass takes on a
-// faint tint of the chosen accent colour.
-function Slab({ niche, business, shot, layout, accent }) {
+// A device reacts with a small pulse when what it shows changes.
+function Pulse({ niche, shot, layout, accent, children }) {
   const g = useRef()
   const pulse = useRef(0)
   const first = useRef(true)
-  const tint = useMemo(() => new THREE.Color(accent || '#dfe6ee').lerp(new THREE.Color('#ffffff'), accent ? 0.72 : 0), [accent])
   useEffect(() => {
     if (first.current) {
       first.current = false
@@ -145,8 +143,14 @@ function Slab({ niche, business, shot, layout, accent }) {
     g.current.scale.setScalar(1 + 0.035 * p)
     g.current.rotation.z = Math.sin(state.clock.elapsedTime * 22) * 0.012 * p
   })
+  return <group ref={g}>{children}</group>
+}
+
+// The slab's glass takes on a faint tint of the chosen accent colour.
+function Slab({ niche, business, shot, layout, accent }) {
+  const tint = useMemo(() => new THREE.Color(accent || '#dfe6ee').lerp(new THREE.Color('#ffffff'), accent ? 0.72 : 0), [accent])
   return (
-    <group ref={g} position={[0, 0.2, 0]}>
+    <group position={[0, 0.2, 0]}>
       <RoundedBox args={[4.5, 2.8, 0.2]} radius={0.12} smoothness={6}>
         <meshPhysicalMaterial color="#ffffff" transmission={1} thickness={0.8} roughness={0.42} ior={1.35} attenuationColor={'#' + tint.getHexString()} attenuationDistance={2} />
       </RoundedBox>
@@ -328,6 +332,7 @@ export default function Device({ kind, position, baseRotation = [0, 0, 0], size 
             onOpen?.(null, { x: e.clientX, y: e.clientY })
           }}
         >
+          <Pulse niche={niche} shot={shot} layout={layout} accent={accent}>
           {glb ? (
             <ModelBoundary fallback={<Model niche={niche} business={business} shot={shot} layout={layout} accent={accent} hovered={hovered} />}>
               <Suspense fallback={<Model niche={niche} business={business} shot={shot} layout={layout} accent={accent} hovered={hovered} />}>
@@ -337,6 +342,7 @@ export default function Device({ kind, position, baseRotation = [0, 0, 0], size 
           ) : (
             <Model niche={niche} business={business} shot={shot} layout={layout} accent={accent} hovered={hovered} />
           )}
+          </Pulse>
         </group>
       </Float>
       </group>

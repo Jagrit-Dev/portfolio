@@ -22,7 +22,7 @@ export const profile = {
 // Each project has a station with the same id in stations.js, in the same order.
 // The first one sits on the home station.
 // Set `url` + `embed: true` to show the real site in the window; otherwise `mock.shot` is used.
-// mock.wide = a landscape shot for the window, when the device shot is portrait.
+// mock.wide = a shot for the window, when the device's screen has another shape (phone, tablet).
 // note = a short line under the chips (status, credit).
 export const projects = [
   {
@@ -100,7 +100,7 @@ const sites = [
   clip: `/clips/${c.id}.mp4`,
   embed: true,
   note: CONCEPT_NOTE,
-  mock: { business: c.name, shot: c.shot },
+  mock: { business: c.name, shot: `/shots/tablet/${c.id}.webp`, wide: c.shot },
 }))
 
 // Redesign studies. They were first made for real firms that did not commission them, so the
@@ -197,7 +197,7 @@ const studies = [
   embed: true,
   shot: `/shots/${c.site}.webp`,
   note: STUDY_NOTE,
-  mock: { business: c.name, shot: `/shots/${c.site}.webp` },
+  mock: { business: c.name, shot: `/shots/tablet/${c.site}.webp`, wide: `/shots/${c.site}.webp` },
 }))
 
 // All of them are cards on /designs; the first few are also on the slide.

@@ -29,6 +29,7 @@ export default function Assistant(props) {
   const { station, wins, scrollerRef, quiet, gallery, carrier } = props
   const root = useRef(null)
   const canvas = useRef(null)
+  const props2d = useRef(null)
   const bubble = useRef(null)
   const text = useRef(null)
   const live = useRef(null)
@@ -44,6 +45,7 @@ export default function Assistant(props) {
     const now = () => latest.current
     const t = createTour({
       engine,
+      svg: props2d.current,
       ui: {
         setMode,
         setControls,
@@ -93,10 +95,10 @@ export default function Assistant(props) {
       .load('intro')
       .then(() => {
         if (gone) return
-        const [sx, sy, w] = engine.clips.idle.f[0]
+        const [sx, sy, , , ox] = engine.clips.idle.f[0] // ox: from the middle of her body to the left edge of the drawing
         const g = face.current.getContext('2d')
         g.imageSmoothingQuality = 'high'
-        g.drawImage(engine.clips.idle.img, sx + w / 2 - 66, sy + 2, 132, 132, 0, 0, face.current.width, face.current.height)
+        g.drawImage(engine.clips.idle.img, sx - ox - 66, sy + 8, 132, 132, 0, 0, face.current.width, face.current.height)
         const ask = !quiet && !now().gallery && remembered() !== 'no' // on /designs she is simply there
         const wait = ask ? Math.max(0, 5200 - (performance.now() - props.readyAt)) : 0
         timer = setTimeout(() => {
@@ -141,6 +143,7 @@ export default function Assistant(props) {
   return (
     <>
       <div className="pa" ref={root} data-mode={mode} data-front="false" onWheel={pass}>
+        <svg className="pa__props" ref={props2d} aria-hidden="true" />
         <canvas className="pa__girl" ref={canvas} aria-hidden="true" />
         <section className="pa__box" ref={bubble} data-on="false" aria-label="Mika, Jagrit's assistant">
           <p ref={text} aria-hidden="true" />

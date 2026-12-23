@@ -40,7 +40,7 @@ export function layoutFor(i) {
     // she stands on the top edge of the text card
     const tall = clamp((top - 116) * 0.34, 84, 112)
     const x = 18 + tall * 0.34
-    const left = x + tall * 0.34 + 8
+    const left = x + tall * 0.4 + 8
     return {
       phone: true, W, H, tall, x, floor: top + 3, face: false,
       box: { left, width: W - left - 12, bottom: H - top + 10, side: 'left' },
@@ -63,11 +63,11 @@ export function layoutFor(i) {
     if (copyLeft) {
       if (room) return { x: L + width + half + 12, box: { left: L, width, bottom: 24, side: 'right' } }
       const x = L + inner.offsetWidth + half + 12
-      return { x, box: { left: x + half + 10, width: Math.min(320, W - x - half - 80), bottom: 24, side: 'left' } }
+      return { x, box: { left: x + half + 18, width: Math.min(320, W - x - half - 88), bottom: 24, side: 'left' } }
     }
     const x = L - t * 0.4 - 8
     if (room) return { x, box: { left: L, width, bottom: 24, side: 'left' } }
-    const w = Math.min(300, x - half - 34)
-    return { x, box: { left: x - half - 10 - w, width: w, bottom: 24, side: 'right' } }
+    const w = Math.min(300, x - half - 42)
+    return { x, box: { left: x - half - 18 - w, width: w, bottom: 24, side: 'right' } }
   }
 }
